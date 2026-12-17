@@ -1,19 +1,19 @@
-# Jira tickets: Coupon (epic GET1-2273) — DRAFT, not created yet
+# Jira tickets: Coupon (epic GET1-2273) — created 2026-12-16
 
 Every ticket includes its own tests.
 
 | # | Summary | Estimate | Depends on |
 |---|---|---|---|
-| B1 | Backend \| Coupon \| Schemas, repositories, permissions and menu | 4h | – |
-| B2 | Backend \| Coupon \| Lookup APIs: categories, assortments, store clusters | 3h | B1 |
-| B3 | Backend \| Coupon \| Coupon group list API | 4h | B1 |
-| B4 | Backend \| Coupon \| Create coupon group API | 6h | B1 |
-| B5 | Backend \| Coupon \| Coupon group details and edit APIs | 4h | B4 |
-| B6 | Backend \| Coupon \| Status change and delete APIs | 3h | B1 |
-| F1 | Front end \| Coupon \| Routes, menu, permissions and store | 2h | B1 |
-| F2 | Front end \| Coupon \| Coupon groups list page | 5h | B3, B6 |
-| F3 | Front end \| Coupon \| Create and edit coupon group page | 6h | B2, B4, B5 |
-| F4 | Front end \| Coupon \| Coupon group details page | 3h | B5 |
+| B1 GET1-2674 (16 Dec) | Backend \| Coupon \| Schemas, repositories, permissions and menu | 4h | – |
+| B2 GET1-2675 (17 Dec) | Backend \| Coupon \| Lookup APIs: categories, assortments, store clusters | 3h | B1 |
+| B3 GET1-2676 (17 Dec) | Backend \| Coupon \| Coupon group list API | 4h | B1 |
+| B4 GET1-2677 (18 Dec) | Backend \| Coupon \| Create coupon group API | 6h | B1 |
+| B5 GET1-2678 (21 Dec) | Backend \| Coupon \| Coupon group details and edit APIs | 4h | B4 |
+| B6 GET1-2679 (21 Dec) | Backend \| Coupon \| Status change and delete APIs | 3h | B1 |
+| F1 GET1-2680 (18 Dec) | Front end \| Coupon \| Routes, menu, permissions and store | 2h | B1 |
+| F2 GET1-2681 (22 Dec) | Front end \| Coupon \| Coupon groups list page | 5h | B3, B6 |
+| F3 GET1-2683 (23 Dec) | Front end \| Coupon \| Create and edit coupon group page | 6h | B2, B4, B5 |
+| F4 GET1-2682 (22 Dec) | Front end \| Coupon \| Coupon group details page | 3h | B5 |
 | | **Total** | **40h (5 days)** | |
 
 ## Scope of each ticket

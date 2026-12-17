@@ -20,3 +20,20 @@ Why: user choice. List, create/edit and view are separate routes.
 - Assortments and clusters can change even after a redemption (applies to future bills).
 - Edit and Delete are in scope. Export, redemption history and expiry date are out (not in legacy).
 - Assumed: delete is a soft delete, blocked if the coupon has been redeemed (cp_transaction_logs). Confirm with the user.
+
+## 2026-12-16 — Implementation decisions
+- **Permission prefix `coupon-group.*`** (manage/view/create/update/status/delete), not `coupon.*`: the legacy console
+  already owns `coupon.edit` and `coupon.status`; the seeder would otherwise rewrite those resources.
+  Grants copied: coupons.groupList → manage+view, coupons.view → view, coupons.add → create,
+  coupon.edit → update+delete (delete is new, given to editors), coupon.status → status.
+- **cp_config_preset schema not added**: partner groups never use a preset (legacy sends none); config_preset_id = 0.
+- **New repository `CouponGroupConsoleRepository`** instead of changing CpGroupDbRepository and friends (POS uses them;
+  AGENTS.md: no edits to existing code without a codeowner).
+- **List shows every coupon type** (legacy parity); edit is refused for non-PARTNER groups (API and UI).
+- **Delete** also sets the group and coupon status to INACTIVE: POS `getCouponDetailsByCode` ignores deleted_at, so
+  the status is what stops redemption.
+- **Reference code uniqueness** counts deleted coupons too (legacy parity; POS lookup by code would otherwise hit the old row).
+- Partner defaults saved as in legacy (FIXED_DATE/FIXED_DATE, buy cond Y/UNIT, discount A/0, ALL_UNIT); empty
+  strings for enum/timestamp columns became NULL (dev DB runs STRICT_TRANS_TABLES).
+- Assortment/cluster/category lists exclude deleted rows (`pro_promo_assortment.deleted_at` comes from
+  zwing-services migration 20260428170109; the local stag_zwing_new DB does not have it yet).
