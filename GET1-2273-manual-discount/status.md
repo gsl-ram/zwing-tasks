@@ -21,3 +21,12 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - Added Updated On / Updated By to the list (services + SPA, uncommitted). updated_by is set on save, activate/deactivate and delete.
 - New migration database/schema/tenant/20261216120000_manual_discount_updated_by.sql — NOT run; Butler must run it.
 - GET1-2662 analysed: apply fails only when the customer's CRM group has allowManualDiscountPerItem explicitly false (core-billing cart-service check); POS list does not check it. Fix pending user decision.
+
+## 2026-12-17 — self-review of zwing-services #3018
+- Findings in `code-review/zwing-services.md`. Top items: #1 offline POS sync misses edits (kept allocations get no `updated_at` bump), #2 delete hard-deletes allocations, #3 `toDateOnly` off by one day when server TZ is UTC, #4 saved-but-hidden allocation ids rejected (backend half of SPA #2).
+- Gemini #1/#2 are false positives; reply on the PR.
+- Nothing fixed yet; waiting for go-ahead.
+
+## 2026-12-17 — review of zwing-web-pos #931
+- Findings in `code-review/zwing-web-pos.md`. Blockers: PR conflicts with staging in `PaymentMethods.vue` (exchange-rate squash merge), and the preview workflow points at `pr-3018`.
+- GET1-2662 browser-tested OK (Ram Test blocked, Ayush 8871876998 allowed). Note: Ayush 8871872629 is in group "lakshay" with both flags off.

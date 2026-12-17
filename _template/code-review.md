@@ -1,7 +1,15 @@
 # Code review — <JIRA-KEY> <short name>
 
-Modelled on Himanshu's reviews (e.g. zwing-console-spa#784). Copy this file into
-the task folder, review one repo at a time, and fill the findings table per repo.
+Modelled on Himanshu's reviews (e.g. zwing-console-spa#784). Review one repo at a time.
+
+**Layout in the task folder:**
+- `code-review.md` — index only: one row per repo (PR, base, last reviewed commit, link, open counts)
+  plus cross-repo links between findings (e.g. "SPA #2 ↔ services #4").
+- `code-review/<repo>.md` — one file per repo (`zwing-console-spa.md`, `zwing-services.md`,
+  `zwing-web-pos.md`, …) with the Findings section below. A new review round goes on top as a new
+  `### <repo> — reviewed at <commit>` section; older rounds stay for history.
+- Keep the **Status** column up to date: Open / Fixed (`<commit>`) / Won't fix (reason) / Not a bug,
+  and refresh the open counts in the index.
 
 ## How to review
 
@@ -88,15 +96,15 @@ the task folder, review one repo at a time, and fill the findings table per repo
 - [ ] Every entry point covered (buttons, shortcuts like Ctrl+5, sidebars, modals).
 - [ ] Disabled buttons: tooltip/`title` on a wrapper (disabled elements get no mouse events).
 
-## Findings
+## Findings (goes in `code-review/<repo>.md`)
 
 ### <repo> — reviewed at `<commit>`
 
 Run: lint ✅/❌ · prettier ✅/❌ · specs N/N · browser yes/no (against which backend)
 
-| # | Label | File:line | Finding | Evidence | Suggestion |
-|---|---|---|---|---|---|
-| 1 | | | | | |
+| # | Label | File:line | Finding | Evidence | Suggestion | Status |
+|---|---|---|---|---|---|---|
+| 1 | | | | | | Open |
 
 ### PR description
 
