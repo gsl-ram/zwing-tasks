@@ -44,3 +44,10 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - #6 discountValueLabels computed, #8 disabled look + not-allowed cursor (children forced pointer), #9 message wording, #10 tooltip left/noninteractive. #7 won't fix (matches existing pattern). #2 preview URL deferred by user until merge.
 - Browser tests: start Chrome with background-throttling flags (see memory), else tooltips linger (rAF off).
 - Pending: #4 PR description + #5 Gemini replies (drafts in chat; need OK to post), #11 Electron question.
+
+## 2026-12-18 — console + services review fixes (uncommitted)
+- SPA: all 24 review points handled (#10 won't fix, #1 deferred) + Applicable Level filter. Browser-tested on local SPA with local console-service (:5001).
+- Services: #1 #2 #3 #4 #6 #9–#11 #13–#16 fixed, #5 gone after develop merge, #12 won't fix. New bug found by the smoke test and fixed: `/update` without id created a discount.
+- Test data: discount 115 "Claude QA 18 Dec - delete me" created and soft-deleted on the local backend's DB.
+- Open: Gemini replies (SPA 4, services 6), codeowner tag (services #8), Electron owner OK for #1/#2, separate ticket for the shared date filter bug, PR descriptions, Butler migrations.
+- Do not stage `nodemon.json` / `tenant-options-factory.ts`.
