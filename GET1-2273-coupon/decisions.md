@@ -57,3 +57,35 @@ Why: user choice. List, create/edit and view are separate routes.
 - Multiline, with the character count (user suggestion, as in HSN Master). Limit 500 (the component default); legacy had
   none and the column is TEXT, so a longer saved description still loads and must be shortened before a save
   (validateCouponForm). The API keeps its 65535 limit.
+
+## 2026-12-21 — Assortment chips open the product list
+- Form (buy/get multiselect chips, valueTemplate) and details (badges) open the shared
+  `components/StockAudit/AssortmentProductsSidebar.vue`, now with `storeName`/`action` props (Stock Audit defaults unchanged).
+- New API `POST /console/coupon/assortment-products` (`coupon-group.view`), `CouponAssortmentProductsService`: same product
+  query as `/console/audit-plan/products` (getAggregatedAssortmentRows + skuFlatRepo.fetchByAssortment), but only for
+  coupon assortments (CP_BUY/CP_GET, not deleted; else 404).
+- Why not the audit API: it needs AUDIT_PLAN_VIEW_PRODUCTS, which coupon users may not have.
+- Known: price rules of an assortment are not applied to the product list (shared query), same as Stock Audit.
+
+## 2026-12-21 — Cluster chips now, store list later
+- Details show clusters as plain chips (no click). The cluster → stores sidebar waits until the cluster module
+  (zwing-services PR #2913, `GET /console/cluster/store-list/:id`) is deployed.
+- Rejected for now: hardcoding the PR-2913 preview URL (needs `cluster.view`, breaks when the preview goes away,
+  auth/CORS unknown). Noted for the PR-2913 author: its store-list query has no v_id filter.
+- Option kept: a coupon-own `GET /console/coupon/cluster-stores/:id` (coupon-group.view, vendor check).
+
+## 2026-12-21 — No "Assortment for Purchase" in the coupon form
+- Decision: the form edits only the discount (CP_GET) assortments. Details shows a purchase assortment only when an old group has one. On update, the loaded `buyAssortmentIds` are sent back unchanged, so old mappings are kept.
+- Why: legacy `CouponCreation.vue:157` hides the whole purchase section for PARTNER (`v-if="couponType!='PARTNER'"`), and only PARTNER can be created. No CP_BUY assortment can be made (legacy commented it out; the new module maps CPN to CP_GET). POS ignores buy vs get anyway.
+- Rejected: keeping the field (always empty); dropping old buy mappings on update.
+- Also: Coupon Category opens its list on click (as Product UOM does); "Coupon Type" uses a label like the other fields.
+
+## 2026-12-21 — Cluster chips open the cluster's stores
+- Decision: cluster chips (details and form) open a read-only `SelectStoresSidebar` through a small `Coupon/ClusterStoresSidebar.vue` wrapper. This is the same thing the cluster list in SPA PR #762 does. Data comes from `GET /console/cluster/store-list/:id` (services PR #2913).
+- TEMP: PR #2913 is not deployed, so `CLUSTER_STORE_LIST_URL` in `src/stores/modules/coupon.js` points at `https://pr-2913.stage-node.api.gozwing.com`. Revert before merge to `${nodeApiBaseURL}/console/cluster/store-list`, or use `clusterStore.getClusterStores` once PR #762 is merged.
+- Rejected: `AllocatedStores.vue`. It is an allocate/edit grid (checkboxes, cash limit), and PR #762 moves and changes it, so copying it now would conflict.
+- Caveats: the endpoint needs `cluster.view` (403 shows "You do not have access…"). It has no v_id filter; tell the PR #2913 author.
+
+## 2026-12-21 — Store URLs inline; products sidebar scroll
+- `COUPON_URL` constant removed. Every coupon store action writes its full endpoint inline (easier to search). The TEMP PR-2913 URL is inline in `getClusterStores`.
+- `AssortmentProductsSidebar` (shared with Stock Audit v2) now uses the SelectStoresSidebar layout: the grid gets a viewport height (`useSidebarGridHeight(140)`) and the sidebar body does not scroll, so the search stays visible. Before, `adj-height="80"` made the grid taller than the body, so the whole body scrolled.

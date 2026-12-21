@@ -52,3 +52,16 @@ Menu row (id 122) already had url2 + routes, and the user already had coupon-gro
 - Coupon tests 23 passed; full vitest 1519 passed; 19 BarcodeLabels files and `vite build` fail on the missing `jszpl`
   package (npm install needed; unrelated). eslint + prettier clean. Not checked in a browser.
 - 2026-12-21: description field → InventoryDescriptionField (500 limit). Coupon tests 25 passed; eslint/prettier clean.
+- 2026-12-21 chips → products: zwing-services coupon-assortment-products.spec 4 (+19 coupon-group); console unit
+  135 suites / 2637 passed; tsc clean; route registered on the running service (no-auth 500, unknown 404).
+  SPA: FormSidebar 8, DetailsSidebar 5, coupon store 1, utils 14; full vitest 1524 passed (19 BarcodeLabels files: jszpl).
+  Not checked in a browser (sidebar over sidebar still to verify).
+- 2026-12-21: multiselects changeOnBlur=false (Update enables on pick); details status uses StoreBadgeRenderer pill. Coupon component tests 13 passed.
+- 2026-12-21: details cluster chips. Coupon component tests 14 passed.
+
+### 2026-12-21 — purchase field removed, category opens on click
+- `npx vitest run tests/components/Coupon tests/utility/couponUtils.spec.js tests/stores/modules/coupon.spec.js`: 30 passed (FormSidebar 9, DetailsSidebar 6, utils 14, store 1).
+- eslint + prettier clean on the changed files. Not browser-tested.
+
+### 2026-12-21 — cluster stores sidebar
+- `npx vitest run tests/components/Coupon tests/stores/modules/coupon.spec.js tests/utility/couponUtils.spec.js`: 35 passed (ClusterStoresSidebar 3, FormSidebar 10, DetailsSidebar 6, store 2, utils 14). eslint + prettier clean. Not browser-tested.
