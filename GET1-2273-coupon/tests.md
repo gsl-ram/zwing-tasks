@@ -38,3 +38,17 @@ Menu row (id 122) already had url2 + routes, and the user already had coupon-gro
 - Saving create/edit, status change and delete against the shared staging DB (writes; awaiting the user's OK).
 - A user without coupon-group.* permissions (needs a role without them).
 - Smoke/integration tests (need Docker).
+
+## 2026-12-21 — audit columns + pinned status
+- zwing-services: coupon-group.spec 19 passed (new transformer test for the audit fields); console-service tsc clean;
+  updated_by join SELECT ran on the local DB (cp_group there was empty, so no rows to compare).
+- zwing-console-spa: eslint + prettier clean; vitest 1509 tests passed; 19 BarcodeLabels files fail on the missing
+  `jszpl` package (needs npm install; unrelated). Not checked in the browser (debug Chrome not running).
+
+## 2026-12-21 — sidebars
+- New: tests/components/Coupon/FormSidebar.spec.js (6: edit prefill incl. inactive cluster kept, update payload without
+  ref code, create resets after edit + validation, stale edit response ignored, discard on close, 404 closes) and
+  DetailsSidebar.spec.js (4: fields and "all"/empty texts, Edit hand-off, Edit hidden without permission / non-partner, 404).
+- Coupon tests 23 passed; full vitest 1519 passed; 19 BarcodeLabels files and `vite build` fail on the missing `jszpl`
+  package (npm install needed; unrelated). eslint + prettier clean. Not checked in a browser.
+- 2026-12-21: description field → InventoryDescriptionField (500 limit). Coupon tests 25 passed; eslint/prettier clean.

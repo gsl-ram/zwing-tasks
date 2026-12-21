@@ -1,7 +1,7 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: implemented, browser-tested read-only flows (2 bugs fixed, see tests.md); not committed
+Phase: create/edit + details moved to sidebars (2026-12-21), not committed; browser check pending
 Last updated: 2026-12-16
 
 ## Branches
