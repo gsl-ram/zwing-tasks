@@ -34,7 +34,7 @@ Run: eslint ✅ · prettier ✅ · `tests/utility/manualDiscountUtils.spec.js` 3
 | 21 | Nit | `FormSidebar.vue:200` | Running discount: saved effective date < `min-date` → Syncfusion may style it as invalid. Not checked in browser. | Use `min(savedDate, today)` as min in edit. | Fixed (uncommitted, 2026-12-18): min = saved date in edit; saved date set one tick before the value (Syncfusion kept `e-error` otherwise). Browser: discount 111 no red border |
 | 22 | Nit | `FormSidebar.vue:822`, `DetailsSidebar.vue:212` | `open()` race: a slow earlier response can overwrite the newer record. | Ignore responses for a stale id. | Fixed (uncommitted, 2026-12-18): form and details ignore a response for an older id |
 | 23 | Nit | `ListView.vue:530` | Bulk delete fallback toast says "updated". | Per-action fallback text. | Fixed (uncommitted, 2026-12-18): per-action text |
-| 24 | Question | `ListView.vue:266-277` | Gemini (4 comments, unanswered): Discount Value shows "50" with no %/₹; Min Bill Value no ₹. | Use `formatDiscountValue`, or reply and resolve. | Fixed (uncommitted, 2026-12-18): "₹ 30", "40.56%", min bill "₹ 45" (list + details). Gemini replies still to post |
+| 24 | Question | `ListView.vue:266-277` | Gemini (4 comments, unanswered): Discount Value shows "50" with no %/₹; Min Bill Value no ₹. | Use `formatDiscountValue`, or reply and resolve. | Fixed (uncommitted, 2026-12-18): "₹ 30", "40.56%", min bill "₹ 45" (list + details). Gemini: 4 threads answered and resolved (2026-12-21) |
 
 ### PR description (#797)
 
