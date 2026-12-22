@@ -1,7 +1,7 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: all work committed and pushed (SPA 584564f3f, services 9ba5109bc); browser check pending
+Phase: self-review round 1 fixed in both worktrees (uncommitted; user commits); PR descriptions to update
 Last updated: 2026-12-22
 
 ## Branches
@@ -45,3 +45,16 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
 ## 2026-12-22 — browser run + self review
 - Browser: all flows pass (tests.md). Test group id 11 created, edited, deactivated, deleted.
 - Self review round 1 written: `code-review.md` (index), `code-review/zwing-console-spa.md`, `code-review/zwing-services.md`. Nothing fixed yet.
+
+## 2026-12-22 — review round 1 fixed (uncommitted)
+- User: legacy coupon page goes off for migrated tenants (services #5 Won't fix); the 9 shared files may be changed, user takes codeowner sign-off; list has no Buy Assortment column and "Get Assortment" is now "Assortment".
+- Services (zwing-services-coupon, uncommitted + user's staged cast): vendor filter on assortments, saved stale ids accepted on update + `isAvailable` in details, update `deletedAt: null` + 0 rows → 404, delete `updatedBy`, active category only, ref code vs `cp_code`, vendor row required for the code, live-group filter on the list subqueries, `findFirstCoupon`, description 5000, `@Min(1)`, "Coupon group created/updated successfully", eslint --fix, smoke spec. Unit 32/32, smoke 10/10, tsc (app + tests) clean. No shared file changed in the end (`module.ts` eslint reorder reverted).
+- SPA (zwing-console-coupon, uncommitted): constants → `src/constants/coupon.js`; list columns (no Buy, "Assortment", "Actions"), non-partner edit disabled, 404 reloads, empty text, dialog-id, breadcrumb List, no scoped toggle CSS, `mapNodeListResponseForGrid`, `TODO(ramdayalm)`; stale chips labelled and inert (form + details); category typed-number fix; `AssortmentProductsSidebar` test id, badge plural, header keeps name on close, count reset. Vitest 46/46; eslint + prettier clean.
+- Browser (pr-3056, before backend changes deploy): list columns + breadcrumb OK; products sidebar test id, "1 Product", header kept on close; Stock Audit v2 plan summary sidebar OK. ManagePlan not opened (CDP Chrome gone after session restart).
+- PR descriptions updated on GitHub (copies: pr-806-body.md, pr-3056-body.md); they already describe the uncommitted fixes.
+- Left: user commits + pushes both repos (messages suggested in chat); new SPA screenshots; pre-merge items (TEMP PR-2913 URL, temp commits 94aa717cc/6d303a29b, #806 conflict); Gemini replies (draft); no-permission user check.
+
+## 2026-12-22 — local backend browser run
+- All flows pass against the worktree backend on :5001 (tests.md). Fix during the run: stale chip class `e-badge-secondary` → `e-badge-gray` (looked like a normal chip).
+- PR #2913 (cluster CRUD + `store-list/:id`) merged into develop today (`f45fc777e`); its preview is gone, so the TEMP URL in `getClusterStores` fails. Needs: develop → feature/manual-discount → feature/coupon, then point `getClusterStores` at `${nodeApiBaseURL}/console/cluster/store-list/${clusterId}` (decision pending with user).
+- Local-only, never commit: `zwing-services-coupon` `nodemon.json`, `packages/data-schemas/src/core/tenant-options-factory.ts`; SPA `.env` points at localhost:5001 (gitignored; was pr-3056).

@@ -89,3 +89,10 @@ Why: user choice. List, create/edit and view are separate routes.
 ## 2026-12-21 — Store URLs inline; products sidebar scroll
 - `COUPON_URL` constant removed. Every coupon store action writes its full endpoint inline (easier to search). The TEMP PR-2913 URL is inline in `getClusterStores`.
 - `AssortmentProductsSidebar` (shared with Stock Audit v2) now uses the SelectStoresSidebar layout: the grid gets a viewport height (`useSidebarGridHeight(140)`) and the sidebar body does not scroll, so the search stays visible. Before, `adj-height="80"` made the grid taller than the body, so the whole body scrolled.
+
+## 2026-12-22 — Review round 1 decisions
+- Legacy coupon page is switched off for migrated tenants, so a delete is not made independent of `status` (services #5 Won't fix).
+- List: no "Buy Assortment" column (the console never sets one); "Get Assortment" renamed "Assortment". Form/details labels unchanged.
+- Saved mappings that are no longer available (deleted assortment, inactive/deleted cluster) stay on the group: update validates only added ids; details return `isAvailable`; the SPA labels them "(no longer available)", greys them and opens nothing for them. Rejected: dropping them on load (silent data change).
+- The 9 shared files may be changed (user takes codeowner sign-off); in the end none needed a change (eslint import reorder of `module.ts` reverted to keep the shared diff small).
+- Coupon constants moved to `src/constants/coupon.js` (AGENTS.md); `couponUtils.js` keeps helpers only.

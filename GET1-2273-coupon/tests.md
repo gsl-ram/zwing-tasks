@@ -79,3 +79,24 @@ All pass, no console errors:
 - Delete id 11: confirm text warns about POS; deleted, list back to 10.
 Not tested: a user without coupon/cluster permissions (403 message).
 Seen: sidebar slide animations look stuck in CDP screenshots because the debug window gets no frames (not an app bug).
+
+### 2026-12-22 — review round 1 fixes
+- Services: `npx jest --config jest.unit.config.js apps/console-service/tests/coupon` 32 passed (coupon-group 28, assortment-products 4). Smoke spec run with the unit config (stubs, no DB): `--testMatch '**/test/smoke/console-coupon-group-api.smoke.spec.ts' --roots '<rootDir>/test'` 10 passed (the smoke config's global setup needs built packages + Docker). `tsc --noEmit` app + `test/tsconfig.json` clean. eslint: only old errors left (`permission.ts` duplicate enum values, `constant.ts` regex).
+- SPA: `npx vitest run tests/views/Coupon tests/components/Coupon tests/stores/modules/coupon.spec.js tests/utility/couponUtils.spec.js` 46 passed (ListView 7, FormSidebar 12, DetailsSidebar 7, ClusterStoresSidebar 3, store 2, utils 15). eslint + prettier clean. `vite build`: first run OOM (exit 134) with the default heap; re-run with `NODE_OPTIONS=--max-old-space-size=8192` passes (41 s).
+- Browser (localhost:5173, pr-3056): list columns `… Type | Assortment | Redemption Cluster(s) | … | Status | Actions`, breadcrumb ends in List; products sidebar found by `coupon-details-assortment-products-sidebar`, badge "1 Product", header still "coupon" right after Close; Stock Audit v2 plan 204 summary → "Lak_test_90" sidebar: 27 Products, search at top, paging 1 of 2, body overflow hidden, grid scrolls. Not checked: ManagePlan sidebar, stale chips with real data (pr-3056 does not return `isAvailable` yet).
+
+### 2026-12-22 — browser run against the local backend (worktree code, uncommitted)
+Setup: console-service from `zwing-services-coupon` on :5001 (local-only tunnel patch in `tenant-options-factory.ts` + `nodemon.json`, never commit); SPA `.env` → `http://localhost:5001`; vendor 105.
+- List from :5001, 10 groups; columns with "Assortment", no Buy column.
+- Details (id 9): `isAvailable: true` on every row; assortment chip → products (local `assortment-products`, 10 products).
+- Cluster chip → `store-list` on pr-2913: status 0. PR #2913 was merged into develop today (preview gone); the route is not in our branch yet.
+- Edit prefill: ref code locked, Update disabled, no purchase field. Discard untouched closes.
+- Category: typing "2" → new name "2" (not id 2); typing "test" → existing id 1. Saved with "Test" (no category created).
+- Ref code = another group's generated code (C7961NAL00001) → 422, form stays open.
+- Create id 12 (C7961QCM00002) → toast "Coupon group created successfully", top of list. Edit: rename + clusters cleared → no refCouponCode, "All Stores", Updated By filled.
+- Stale rows (details response intercepted in the browser, DB not changed): details chips "(no longer available)", grey (`e-badge-gray`; `e-badge-secondary` looked like the normal cyan chip, fixed), clicks call nothing. Form: missing cluster 3 labelled, muted, inert. Saving it → 400 "Some store clusters are not available." (added inactive cluster refused).
+- Discard with changes → dialog → Yes closes.
+- Status: Cancel → no call, switch back on; Yes → INACTIVE, "Coupon group deactivated successfully".
+- Delete + 404: group deleted through the store while the dialog was open, then Yes → 404 → list reloaded (ids 12 and 13 both deleted; 13 created for this re-run). Already-deleted id: delete/status/details all 404.
+- Stock Audit v2 ManagePlan (plan 204): "Assortment Lak_test_90", 27 Products, body does not scroll, header kept while closing. Nothing saved.
+Not tested: saved-but-unavailable mappings with real data (none on vendor 105; unit-tested), non-partner rows (none on vendor 105; unit-tested), a role without `coupon-group.*`.
