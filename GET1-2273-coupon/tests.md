@@ -65,3 +65,17 @@ Menu row (id 122) already had url2 + routes, and the user already had coupon-gro
 
 ### 2026-12-21 — cluster stores sidebar
 - `npx vitest run tests/components/Coupon tests/stores/modules/coupon.spec.js tests/utility/couponUtils.spec.js`: 35 passed (ClusterStoresSidebar 3, FormSidebar 10, DetailsSidebar 6, store 2, utils 14). eslint + prettier clean. Not browser-tested.
+
+### 2026-12-22 — browser run (localhost:5173 = zwing-console-coupon, API pr-3056, cluster stores pr-2913, vendor 105)
+All pass, no console errors:
+- List: loads (10 groups), search "chips" → 1 row, clear, Status pinned right, audit columns.
+- Details: green Active pill, assortment and cluster chips, Purchase hidden when not mapped, Edit button.
+- Assortment products sidebar: 1 and 30 products; search ("Turmeric" → 1), page 2 (21–30 of 30); body does not scroll (overflow hidden), grid scrolls, search stays visible.
+- Cluster chip (details and form) → Cluster Stores sidebar, 200 from pr-2913 (CORS/auth OK), 68 stores, Close. Form chip does not open the dropdown.
+- Edit form: prefilled, ref code locked with hint, no Purchase field, Update disabled until a change, category opens on click, Discard → dialog → Yes closes.
+- Create: empty Save → 4 required errors, no API call. Created "ZZ Claude test" (id 11, C7961QCM00001) with category Test, coupons6, Test Clusters. Duplicate ref code → 422 "Reference Coupons Code Already Exist!" toast, form stays open.
+- Edit id 11: rename + remove cluster → payload has no refCouponCode, list shows All Stores.
+- Status: toggle → confirm; Cancel reverts; Yes → INACTIVE.
+- Delete id 11: confirm text warns about POS; deleted, list back to 10.
+Not tested: a user without coupon/cluster permissions (403 message).
+Seen: sidebar slide animations look stuck in CDP screenshots because the debug window gets no frames (not an app bug).

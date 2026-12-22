@@ -37,3 +37,11 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
 - Services: `loggedInUserId` now cast with `Number()` in create/update/status (coupon-group.ts:179, 242, 274). Uncommitted in zwing-services-coupon; coupon tests 23 pass, tsc clean. `pnpm install` done in the worktree.
 - Not changed (not valid now): SPA list `[object Object]` (list API returns name strings), `<strong>` in the confirm (DiscardDialog uses v-html), FormView/DetailsView (deleted). Manual-discount comments belong to PR #3018.
 - Self review: not done yet (no `code-review.md` for coupon).
+
+## 2026-12-22 — cluster store list, worktree env
+- PR #2913 `GET /console/cluster/store-list/:id` (`listStoreRowsByClusterId`): no pagination, no limit, no v_id filter. Added "Known limitations", a related-PR line and a checklist item to SPA PR #806.
+- `zwing-console-coupon/.env` copied from zwing-console-spa, with `VITE_NODE_API_BASE_URL=https://pr-3056.stage-node.api.gozwing.com` (gitignored). `npm install` not run yet in the SPA worktree.
+
+## 2026-12-22 — browser run + self review
+- Browser: all flows pass (tests.md). Test group id 11 created, edited, deactivated, deleted.
+- Self review round 1 written: `code-review.md` (index), `code-review/zwing-console-spa.md`, `code-review/zwing-services.md`. Nothing fixed yet.
