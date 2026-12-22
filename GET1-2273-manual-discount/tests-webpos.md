@@ -71,7 +71,7 @@ Result values: PASS, FAIL (with a note), SKIP (with the reason).
 | ID | Case | Steps | Expected | Result |
 |---|---|---|---|---|
 | W-50 | Offline | Go offline, try item and bill discount with Ram | Allowed (group check skipped offline by design) || SKIP (offline not tried) |
-| W-51 | Exchange | Exchange billing mode | Item/bill discount behaves as in sale, group rule applies || SKIP (not tried) |
-| W-52 | Order | Order mode | Same || SKIP (not tried) |
+| W-51 | Exchange | Exchange against invoice (Ayush's invoice NIOBS0116C260001, IMPORT_1 returned, IMPORT_2 added) | No item or bill manual discount in exchange (existing rule), so the group rule never comes into play || PASS (item detail does not open for exchange carts, `showProductDetail`; at checkout Bill Promos/Bill Discount/Coupon are disabled by `isPromoRestrictedBillingMode` for an allowed customer too. Not completed, no invoice created) |
+| W-52 | Order | Order mode with Ram (both flags off), then Ayush | Ram: item field not-allowed, no sidebar; Bill Discount disabled with the group tooltip, ctrl+5 does nothing. Ayush: item and bill sidebars open with the list || PASS (note: order mode lists discounts from the legacy API `manual-discount-list`, which sends no type/value, so no "% OFF" badge in order mode; not a regression) |
 | W-53 | Adaptive | Adaptive POS mode | Same || SKIP (not tried) |
 | W-54 | Approval above limit | Custom value above the permissible limit | Approval request flow (remark, waiting, granted/denied) || SKIP (needs an approver) |
