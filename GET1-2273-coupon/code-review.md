@@ -15,3 +15,6 @@ Browser run the same day passed all flows (see `tests.md`).
 ## Cross-repo links
 - SPA "edit fails on stale mappings" ↔ services "edits fail on already-saved mappings": the backend must accept ids already saved on the group, and the SPA should mark stale chips. Same fix as manual discount SPA #2 ↔ services #4.
 - SPA "edit enabled for every coupon type" ↔ services update refuses non-PARTNER (400).
+
+## 2026-12-23 — Himanshu's review of SPA #806
+See [code-review/zwing-console-spa-himanshu-round2.md](code-review/zwing-console-spa-himanshu-round2.md): handled, uncommitted; the mappings API change is deferred.

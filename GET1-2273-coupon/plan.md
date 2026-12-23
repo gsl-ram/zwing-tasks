@@ -47,7 +47,7 @@ Edit is new; transaction fix; ref code required in the backend; detail API retur
 ## Edit rules (confirmed 2026-12-15)
 - Reference code locked. Assortments and clusters can change after a redemption.
 
-## Round 2 — Himanshu's review of #806 (2026-12-23) — DRAFT, waiting for approval
+## Round 2 — Himanshu's review of #806 (2026-12-23) — approved and done (uncommitted), except D (API, later) and Manual Discount adoption
 Review: https://github.com/Ginesys-One/zwing-console-spa/pull/806#pullrequestreview-6477866943 (+ r5031476430 on pages).
 Work only in `zwing-console-coupon` / `zwing-services-coupon`, branch `feature/coupon`. `feature/manual-discount` is not touched.
 Reference: Tax Recalculation (`views/TaxRecalculation/*`, `router/settings/taxRecalculation.js`) for routes/pages, Cash Points (`CashPointSummary.vue`, `ManageCashPoint.vue`) for Summary + Manage.

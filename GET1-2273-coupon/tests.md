@@ -113,3 +113,15 @@ Browser/API, all pass:
 - Details sidebar; cluster chip "Test Clusters" opens 10 stores from `/console/cluster/store-list/1` (200).
 - UI edit (name + clusters) → update 200, toast, list refresh; UI create → C7961QCN00003; UI status toggle dialog → INACTIVE; UI delete dialog x2.
 Test data left: groups 14, 15, 16 soft deleted; category 4 "Claude Test Cat 1223" (vendor 105, ACTIVE) stays: no delete in the app.
+
+## 2026-12-23 — #806 review round 2 (pages) — 5174 + local console-service :5001 (ac4e37ffc), staging DB, vendor 105
+Automated: full vitest 188 files / 2174 passed (3 skipped); coupon + cluster + manual discount + stock audit 27 files / 193 passed; eslint + prettier clean; `vite build` OK.
+Browser (separate Chrome 9334, 5173 not touched), all pass:
+- List: Coupon Code pinned left with #, "New Coupon Group", names "+N" (NamesListCell), "All Stores"/"All Products" as plain text, search `zzqqxx` → "No coupon groups found / … or none match your search."
+- New page: empty multiselects 40px like the other inputs (were 56px, placeholder at the bottom); errors after leaving ref code / description; Save tooltip names the first problem; create → no question, toast, back to list (group 18, C7961QCN00005).
+- Row click on the code → summary; cluster chip → shared Cluster Stores panel, 10 stores; Edit → edit page.
+- Edit: ref code locked + grey (e9ecef); Update disabled until a change; Update → "Update Coupon Group" dialog with the name; Cancel stays; Yes → toast "Coupon group updated successfully", list. Discard and back arrow → "Discard Changes"; Do not Discard stays; Yes, Discard → list.
+- Status switch → dialog → Yes → update-status INACTIVE, list reloaded in place. Delete dialog (danger, POS warning) → deleted.
+- Cluster list (`/settings/cluster/list`): stores panel opens through the shared component (empty cluster → "No stores in this cluster").
+Test data: group 18 created, edited, deactivated, deleted by Claude. Nothing else written.
+Not tested in the browser: the panel's 403 / failed-load state (unit-tested), non-partner edit redirect (no such group on vendor 105; unit-tested).

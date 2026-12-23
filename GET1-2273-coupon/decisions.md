@@ -96,3 +96,13 @@ Why: user choice. List, create/edit and view are separate routes.
 - Saved mappings that are no longer available (deleted assortment, inactive/deleted cluster) stay on the group: update validates only added ids; details return `isAvailable`; the SPA labels them "(no longer available)", greys them and opens nothing for them. Rejected: dropping them on load (silent data change).
 - The 9 shared files may be changed (user takes codeowner sign-off); in the end none needed a change (eslint import reorder of `module.ts` reverted to keep the shared diff small).
 - Coupon constants moved to `src/constants/coupon.js` (AGENTS.md); `couponUtils.js` keeps helpers only.
+
+## 2026-12-23 — Review round 2 on #806 (Himanshu)
+- Pages, not sidebars (same as #797): Manage page for New/Edit, Summary page for details. The summary route keeps the name `customer-benefits-coupon-details` (in the menu migration's `routes`), path `/:id/summary` — so no new migration.
+- After a save the page goes to the list (as Manual Discount does), not to the summary.
+- A non-Partner group opened on the edit route goes to its summary with a warning toast (the list and summary never offer it; the API refuses it).
+- `useRowConfirmActions` is single-row only; Manual Discount has bulk actions now, so it is not switched in this PR (would touch #797's files). Can adopt it later.
+- Shared `Cluster/ClusterStoresSidebar` loads through `clusterStore.getClusterStores` (global error toast on HTTP errors) and shows an error state in the panel; the coupon-only silent request is gone.
+- "All Products"/"All Stores" in the list: NamesListCell `allKey` (row flags set in the store's `mapRow`), so they read as values, not as an empty grey cell.
+- Deferred by the user: API keeps mapping lists that are not sent (question 4).
+- AGENTS.md rules moved out of this PR (`agents-md-rules.patch`).

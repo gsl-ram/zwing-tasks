@@ -84,6 +84,6 @@ Not findings (checked):
 
 | Point | Status |
 |---|---|
-| No fixed ₹ fallback in the value badge | Fixed in `webpos-931-review-fixes.patch`, not applied |
-| Prettier 3.10.3 on the new spec, `$emit` indent | Fixed in the same patch |
-| Walk-in rule: POS and server | Open: see status.md and the chat; needs product |
+| No fixed ₹ fallback in the value badge | Fixed in 1e747ee21 |
+| Prettier 3.10.3 on the new spec, `$emit` indent | Fixed in 1e747ee21 |
+| Walk-in rule: POS and server | Answered on the PR with what the POS and server do; needs product |

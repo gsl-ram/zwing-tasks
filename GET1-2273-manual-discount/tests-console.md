@@ -166,5 +166,6 @@ Not testable in the browser: the #19 warn log (needs CRM down; unit test covers 
 | C-121 | Switch on New | Nothing ticked; then 1 group ticked | No question; then asks; both lists are empty after the switch | PASS |
 | C-122 | Code is the link | List; click the code, then a name cell | Only the code looks like a link; both open `/:id/summary`; Back returns | PASS |
 | C-123 | Export | Download CSV, 88 discounts, first page loaded | Columns and values right, no HTML | PASS for the format; only the 20 loaded rows are in the file (shared grid) |
+| C-124 | Audit fields on the summary | Open 82, 83, 84, 85, 111, 114; compare with the list | Created At/By and Updated At/By match the list | PASS on 5173 with a local console-service (5011) for the details call; the pr-3018 preview still served the old API |
 
 Not tested in the browser: roles (permissions are bypassed locally), the 200-row bulk limit and a store the user cannot see (specs cover the last two). Cashpoint and Cluster summaries opened fine; their edit forms were not checked.

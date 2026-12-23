@@ -80,3 +80,19 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
 ## 2026-12-23 — pushed
 - Services `ac4e37ffc` (round-2 fixes) + merge `2bd76e2e3` pushed to feature/coupon; SPA merge `e958887aa` pushed. feature/manual-discount untouched (user: do not change it).
 - #3056 description updated (repository/helper split, round-2 test run); copy in `pr-3056-body.md`. #3056 MERGEABLE.
+
+## 2026-12-23 — Himanshu's review of #806 handled (SPA, NOT committed)
+- Base merged first: `9f245b1f4` merges origin/feature/manual-discount into feature/coupon (local only, not pushed; conflict in `src/router/customer-benefits.js`, user OK'd a merge commit).
+- Pages instead of sidebars: `views/Coupon/ManageCouponGroup.vue` (`/new`, `/:id/edit`), `views/Coupon/CouponGroupSummary.vue` (`/:id/summary`, route name `customer-benefits-coupon-details` = menu `routes`). FormSidebar, DetailsSidebar, Coupon/ClusterStoresSidebar and their specs deleted (user OK).
+- Shared: `composables/useRowConfirmActions.js`, `components/Cluster/ClusterStoresSidebar.vue` (also used by the Cluster list now), `Coupon/MappedRowChip.vue`, `Coupon/MappedRowPanels.vue`, `constants/rowActions.js`, `src/sass/coupon.scss`.
+- Every point and its status: `code-review/zwing-console-spa-himanshu-round2.md`. AGENTS.md reverted here; the diff is in `agents-md-rules.patch` for its own PR.
+- Not done (user: API changes later): mappings overwrite (#3056 update keeps a list not sent + SPA sends changed lists only). Manual Discount not switched to the composable.
+- Tests: full vitest 188 files / 2174 passed; coupon/cluster/MD/stock-audit 27 files / 193; eslint + prettier clean; `vite build` OK. Browser on 5174 all pass (tests.md).
+- PR #806 description: new draft in `pr-806-body.md`, NOT posted. GitHub replies to the threads not drafted/posted.
+- Local env: coupon SPA `.env` now `VITE_SSO_CONSUMER_URL=http://localhost:5174` (was 5173, so 5174 logins went to 5173) and `VITE_NODE_API_BASE_URL=http://localhost:5001` (gitignored). Claude started console-service from `zwing-services-coupon` on :5001 (at `ac4e37ffc`; origin/feature/coupon has a newer merge `93cea95cd` whose #3056 preview deploy failed). Coupon Chrome: port 9334, profile `~/.cache/claude-coupon-chrome`.
+- Next: user reviews + commits; then push, post the description and thread replies; then the API change for mappings.
+
+## 2026-12-23 — round 2 committed, pushed, posted
+- SPA feature/coupon pushed `1189e733b..0efe629c9`: 17e1ad87e (products grid id), e26f0790a (shared cluster panel), 711da93d3 (useRowConfirmActions), fdd437126 (pages), d1de26314 (AGENTS.md out), 0efe629c9 merges Himanshu's remote 1189e733b (PR_REVIEW.md only). Specs 27/193 on the head.
+- #806 description posted (copy `pr-806-body.md`); 19 thread replies posted; summary comment 7997633027. Not replied: preview URL thread (still open).
+- Next: #3056 API change for mapping lists (update keeps a list not sent) + SPA sends only changed lists; preview URL revert before merge; new screenshots.

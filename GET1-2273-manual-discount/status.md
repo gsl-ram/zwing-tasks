@@ -79,7 +79,13 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - Stores and customer groups use the shared `AllocatedStores` through `components/ManualDiscount/AllocationCard.vue`; its new props are opt-in.
 - All other review points on #797 handled: see `code-review/zwing-console-spa.md`. Tests C-105..C-118 in `tests-console.md`; test record 121 created and deleted by Claude.
 - Services: new tenant migration `20261223120000_manual_discount_menu_routes.sql` (NOT run; committed locally ac9d2ff99, pushed). Until Butler runs it, the menu icon is not highlighted on New, Edit and Summary.
-- WebPOS #931 nits: `webpos-931-review-fixes.patch` in this folder (on top of 128901005). Not applied: the checkout is on `staging`.
+- WebPOS #931: review fixes pushed in 1e747ee21, all three comments answered. Badge, blocked customer, and untag checked in the browser (2026-12-23). Untag keeps the item discount.
 - Do not commit `src/stores/index.js` (user's local permission bypass).
 - #797: description updated, 21 review threads answered (not resolved; the preview URL thread stays open). #797 conflicts with staging in PR_REVIEW.md only; the user merges. New screenshots in pr-797-screenshots/.
-- Open: walk-in rule (product), replies on #931, export has only loaded rows (shared grid), preview URL revert before merge, `npm install` for `jszpl`.
+- 2026-12-23 #797 re-check: no new comments. Pushed in 0d45b408e: Discount Code is a real link (RenderRouterLink), Allocated To is plain text, two leftover constants moved. Gap found: the summary has only Created At; Created By and Updated At/By need the details API (#3018).
+- Open: walk-in rule (product), export has only loaded rows (shared grid), preview URL revert before merge, `npm install` for `jszpl`.
+
+## 2026-12-23 — audit fields on the summary page
+- services `f4e4e6a0e` (#3018): the details API returns createdBy, updatedAt and updatedBy (names).
+- console-spa (#797): the summary page shows all four audit fields. Spec added in tests/components/ManualDiscount/.
+- Tested with a local console-service. The deploy run 51340644147 passed (image pr-3018-stage-7ccce0013), but the preview still answered with the old API 11 minutes later: check the console-service pod (`az login` needed for kubectl).

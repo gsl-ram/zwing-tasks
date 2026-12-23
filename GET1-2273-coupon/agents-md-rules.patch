@@ -1,0 +1,13 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 4072dbcfd..ba79bab88 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -68,6 +68,8 @@ tests/                     unit tests, mirroring src/ (see Tests)
+ 
+ - Always use `AgGridWrapper`. By default it auto-sizes columns to their content, which overrides `flex` widths, so cell text is never clipped (a wide grid scrolls sideways). Plain text columns wrap at 540px; set `maxWidth` for another limit, or when the cell is a Vue component. Set `disable-auto-size` only when you deliberately want fixed or flex widths.
+ - Pass grid-level callbacks to cell renderers through the grid `context`.
++- **Audit columns**: when the table has `created_at` / `created_by` / `updated_at` / `updated_by`, end the list with `getAuditColumns()` from `src/utility/gridCellRenderers.js` (Created At, Created By, Updated At, Updated By), even if the legacy screen showed only some of them. The list API must return `createdAt`, `createdBy`, `updatedAt` and `updatedBy`, with the user columns as names (join `vendor_auth`), not ids.
++- **Status column**: a status toggle or badge column is pinned right (`pinned: 'right'`), next to the Actions column, so it stays in view on a wide grid.
+ - Text columns: use `textColumn()` (escapes user text, empty cells read "Not specified"). It adds a column filter, so pass `suppressFilter: true` in a panel or side sheet that has its own search.
+ - A list of names in a cell (roles, stores): use `NamesListCell`, which shows the first name and a "+N" that reveals the rest. Set `maxWidth` on the column.
+ - Store lists and pickers use the same columns: Store Name, Store Code, Location, City. The code is `storeCode`, and the location is `location`, or `address1` when that is empty.
