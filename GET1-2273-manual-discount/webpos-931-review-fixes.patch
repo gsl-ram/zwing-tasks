@@ -1,0 +1,146 @@
+diff --git a/src/components/CartProductDetailSidebar.vue b/src/components/CartProductDetailSidebar.vue
+index 56b11dd86..ed4aee57e 100644
+--- a/src/components/CartProductDetailSidebar.vue
++++ b/src/components/CartProductDetailSidebar.vue
+@@ -160,7 +160,7 @@
+                   data-testid="cart-product-detail-manual-discount"
+                   @click="
+                     isItemManualDiscountAllowedForGroup &&
+-                      $emit('open-item-manual-discount')
++                    $emit('open-item-manual-discount')
+                   "
+                   v-if="!hasManualDiscount"
+                 >
+diff --git a/src/components/ManualDiscount.vue b/src/components/ManualDiscount.vue
+index e3c130ae0..6f95b2e88 100755
+--- a/src/components/ManualDiscount.vue
++++ b/src/components/ManualDiscount.vue
+@@ -730,7 +730,7 @@ export default {
+       if (Number.isNaN(value) || value <= 0) return "";
+       if (item.discountType === DISCOUNT_VALUE_TYPE.PERCENTAGE)
+         return `${value}% OFF`;
+-      return `${this.currencySymbol || "₹"}${this.formatAmount(value)} OFF`;
++      return `${this.currencySymbol ?? ""}${this.formatAmount(value)} OFF`;
+     },
+     updateBodyScrollOverflow() {
+       const el = this.$refs.bodyScrollEl;
+diff --git a/tests/unit/manualDiscountGroupPolicy.spec.js b/tests/unit/manualDiscountGroupPolicy.spec.js
+index 69ec678d2..26484f886 100644
+--- a/tests/unit/manualDiscountGroupPolicy.spec.js
++++ b/tests/unit/manualDiscountGroupPolicy.spec.js
+@@ -54,7 +54,7 @@ describe("customer group manual discount policy (store getters)", () => {
+       { crmCustomerData: null, crmDummyCustomer: null, ...state },
+       {},
+       {},
+-      { "system/isOffline": offline }
++      { "system/isOffline": offline },
+     );
+ 
+   describe.each([
+@@ -73,7 +73,7 @@ describe("customer group manual discount policy (store getters)", () => {
+ 
+     it("allows when the group sends no flag", () => {
+       expect(run(getter, { crmCustomerData: customerWithGroup({}) })).toBe(
+-        true
++        true,
+       );
+       expect(run(getter, { crmCustomerData: {} })).toBe(true);
+     });
+@@ -89,10 +89,10 @@ describe("customer group manual discount policy (store getters)", () => {
+ 
+     it("uses the placeholder customer's group when no customer is tagged", () => {
+       expect(
+-        run(getter, { crmDummyCustomer: customerWithGroup({ [flag]: false }) })
++        run(getter, { crmDummyCustomer: customerWithGroup({ [flag]: false }) }),
+       ).toBe(false);
+       expect(
+-        run(getter, { crmDummyCustomer: customerWithGroup({ [flag]: true }) })
++        run(getter, { crmDummyCustomer: customerWithGroup({ [flag]: true }) }),
+       ).toBe(true);
+     });
+ 
+@@ -255,7 +255,7 @@ describe("CustomerInfoCheckout bill manual discount", () => {
+     expect(
+       isBillManualDiscountAllowedForGroup.call({
+         $store: { getters: { [BILL_GETTER]: false } },
+-      })
++      }),
+     ).toBe(false);
+   });
+ 
+@@ -282,7 +282,7 @@ describe("CustomerInfoCheckout bill manual discount", () => {
+   describe("group tooltip on the button", () => {
+     it("shows the group message when the group blocks it", () => {
+       const tooltip = billManualDiscountTooltip.call(
+-        checkout({ isBillManualDiscountAllowedForGroup: false })
++        checkout({ isBillManualDiscountAllowedForGroup: false }),
+       );
+       expect(tooltip).toEqual({
+         title: msg.BILL_MANUAL_DISCOUNT_NOT_ALLOWED_FOR_GROUP,
+@@ -299,14 +299,14 @@ describe("CustomerInfoCheckout bill manual discount", () => {
+         checkout({
+           isBillManualDiscountAllowedForGroup: false,
+           isBillDiscountEnabled: false,
+-        })
++        }),
+       );
+       expect(tooltip.disabled).toBe(true);
+     });
+ 
+     it("keeps its title when hidden, so bootstrap-vue updates it", () => {
+       expect(billManualDiscountTooltip.call(checkout()).title).toBe(
+-        msg.BILL_MANUAL_DISCOUNT_NOT_ALLOWED_FOR_GROUP
++        msg.BILL_MANUAL_DISCOUNT_NOT_ALLOWED_FOR_GROUP,
+       );
+     });
+   });
+@@ -351,7 +351,7 @@ describe("CartProductDetailSidebar item manual discount field", () => {
+     expect(
+       isItemManualDiscountAllowedForGroup.call({
+         $store: { getters: { [ITEM_GETTER]: false } },
+-      })
++      }),
+     ).toBe(false);
+   });
+ 
+@@ -359,7 +359,7 @@ describe("CartProductDetailSidebar item manual discount field", () => {
+     expect(
+       itemManualDiscountTooltip.call({
+         isItemManualDiscountAllowedForGroup: false,
+-      })
++      }),
+     ).toEqual({
+       title: msg.ITEM_MANUAL_DISCOUNT_NOT_ALLOWED_FOR_GROUP,
+       disabled: false,
+@@ -370,7 +370,7 @@ describe("CartProductDetailSidebar item manual discount field", () => {
+     expect(
+       itemManualDiscountTooltip.call({
+         isItemManualDiscountAllowedForGroup: true,
+-      })
++      }),
+     ).toEqual({
+       title: msg.ITEM_MANUAL_DISCOUNT_NOT_ALLOWED_FOR_GROUP,
+       disabled: true,
+@@ -393,7 +393,7 @@ describe("ManualDiscount list value badge", () => {
+   it("shows a percentage as is, decimals included", () => {
+     expect(label({ discountType: "P", discountFactor: 10 })).toBe("10% OFF");
+     expect(label({ discountType: "P", discountFactor: "10.5" })).toBe(
+-      "10.5% OFF"
++      "10.5% OFF",
+     );
+   });
+ 
+@@ -401,10 +401,10 @@ describe("ManualDiscount list value badge", () => {
+     expect(label({ discountType: "A", discountFactor: 20 })).toBe("₹20.00 OFF");
+   });
+ 
+-  it("falls back to ₹ when the store has no currency symbol", () => {
++  it("shows no symbol when the store has none", () => {
+     expect(
+-      label({ discountType: "A", discountFactor: 5 }, { currencySymbol: "" })
+-    ).toBe("₹5.00 OFF");
++      label({ discountType: "A", discountFactor: 5 }, { currencySymbol: "" }),
++    ).toBe("5.00 OFF");
+   });
+ 
+   it.each([

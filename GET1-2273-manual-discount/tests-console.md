@@ -142,3 +142,29 @@ Result values: PASS, FAIL (with a note), SKIP (with the reason).
 | C-104 | GSTIN after restore to develop (#18) | GSTIN list; Edit row 2, discard | List 22 rows; `GET /console/gstin/38` 200; nothing saved | PASS |
 
 Not testable in the browser: the #19 warn log (needs CRM down; unit test covers it).
+
+### 2026-12-23: New/Edit/Summary pages (uncommitted), Console :5173 → preview pr-3018
+
+| # | Case | Steps | Expected | Result |
+|---|---|---|---|---|
+| C-105 | New page | Open New; leave Name empty; amount 0 then 12.5; Effective Date after Valid Upto | Error only after leaving the field; Save tooltip names the first problem | PASS |
+| C-106 | Create, stores | ₹12.5, min ₹100, 30-31 Dec, 2 stores | 200; id 121; back to the list without a prompt | PASS |
+| C-107 | Switch kind | Tick 1 group, 2 stores, switch back and forth | Each kind keeps its ticks; only the open one is saved | PASS; replaced by C-119..C-121 |
+| C-108 | Select all | Header checkbox | 80 selected, then 0 with an error | PASS |
+| C-109 | Unsaved changes | Back arrow on a changed form | Discard prompt; staying keeps the form | PASS |
+| C-110 | Edit unchanged | Open 121 | 2 selected; Update disabled, "No changes to update." | PASS |
+| C-111 | Edit description only | Save | 200; no allocation in the request | PASS |
+| C-112 | Edit to item level, %, 2 groups | Save | 200; assortment and groups saved; no min bill value | PASS |
+| C-113 | Direct links | /new, /121/edit, unknown id | First two open; unknown edit id goes to the list | PASS |
+| C-114 | Search with ticked rows | Tick 2, search | Ticks and bulk buttons cleared; new empty text | PASS |
+| C-115 | Toggle one row | Deactivate 121 with 2 rows ticked | Reload in place; ticks stay | PASS |
+| C-116 | Level filter, expired badge, pinned code | List | Filter sends ITEM_LEVEL; past Valid Upto shows Expired; Discount Code stays left | PASS |
+| C-117 | Summary page | Open a store and a customer group discount; Edit; Back; unknown id | Fields and allocation shown; Edit opens; Back returns; unknown id shows an error | PASS |
+| C-118 | Delete (cleanup) | Delete 121 | 200; list back to 88 | PASS |
+| C-119 | Switch with ticks, Cancel | Edit 114 (2 groups), pick Stores, Cancel | "Change Allocation" asks; Cancel puts the radio back and keeps 2 selected | PASS |
+| C-120 | Switch with ticks, confirm | Same, "Yes, Change", then pick Customer Groups | Stores 0 selected; going back shows the 2 saved groups, Update disabled | PASS |
+| C-121 | Switch on New | Nothing ticked; then 1 group ticked | No question; then asks; both lists are empty after the switch | PASS |
+| C-122 | Code is the link | List; click the code, then a name cell | Only the code looks like a link; both open `/:id/summary`; Back returns | PASS |
+| C-123 | Export | Download CSV, 88 discounts, first page loaded | Columns and values right, no HTML | PASS for the format; only the 20 loaded rows are in the file (shared grid) |
+
+Not tested in the browser: roles (permissions are bypassed locally), the 200-row bulk limit and a store the user cannot see (specs cover the last two). Cashpoint and Cluster summaries opened fine; their edit forms were not checked.

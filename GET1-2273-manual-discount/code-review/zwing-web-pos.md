@@ -79,3 +79,11 @@ Not findings (checked):
 | Hover Bill Discount, then route back without moving the mouse | ✅ 0 tooltips left (browser started with background throttling off) |
 | Ayush → item field / checkout | ✅ white, pointer, no tooltip; Bill Discount enabled, no tooltip |
 | eslint on changed lines | ✅ none (old errors only) |
+
+## Himanshu's review of 2026-12-23 on #931
+
+| Point | Status |
+|---|---|
+| No fixed ₹ fallback in the value badge | Fixed in `webpos-931-review-fixes.patch`, not applied |
+| Prettier 3.10.3 on the new spec, `$emit` indent | Fixed in the same patch |
+| Walk-in rule: POS and server | Open: see status.md and the chat; needs product |

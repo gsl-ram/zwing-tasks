@@ -2,7 +2,7 @@
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273
 Phase: testing (main work done, one open issue)
-Last updated: 2026-12-14
+Last updated: 2026-12-23
 
 ## Branches
 | Repo | Branch |
@@ -72,3 +72,14 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - 2026-12-23: zwing-services #3018 re-reviewed at f7743eb4d (code-review/zwing-services.md round 2): no Critical/Major; 3 Minor (#18 gstin import-order from merge, #19 silent CRM catch, #20 IsDateString accepts datetime), 6 Suggestions. Unit 60/60, smoke 10/10, core-billing 201/201, tsc OK. Nothing posted on GitHub.
 - 2026-12-23: Fixed #18 (gstin files restored to develop), #19 (CRM warn log), #20 (date-only @Matches) in zwing-services, NOT committed (user asked). Unit 62/62 (+TZ=UTC), gstin spec OK, tsc OK.
 - 2026-12-23: Browser re-test (Console :5173 → local services :5001 with uncommitted #18-20): C-97..C-104 PASS. Test records 118/119 created and deleted by Claude.
+
+## 2026-12-23 — Console: sidebars replaced by pages (Himanshu review on #797), committed locally (17e72c9f1, 9062d62d9, 60f729991), pushed
+- New/Edit: `views/ManualDiscount/ManageManualDiscount.vue` (`/new`, `/:id/edit`). Details: `views/ManualDiscount/ManualDiscountSummary.vue` (`/:id/summary`, the path Himanshu gave). Layout follows Tax Recalculation. FormSidebar, AllocationStep and DetailsSidebar removed.
+- Later the same day (user's points): Discount Code is the link in the list, Name is plain text; the question before switching Allocate To is back (lost in the refactor). Tests C-119..C-123.
+- Stores and customer groups use the shared `AllocatedStores` through `components/ManualDiscount/AllocationCard.vue`; its new props are opt-in.
+- All other review points on #797 handled: see `code-review/zwing-console-spa.md`. Tests C-105..C-118 in `tests-console.md`; test record 121 created and deleted by Claude.
+- Services: new tenant migration `20261223120000_manual_discount_menu_routes.sql` (NOT run; committed locally ac9d2ff99, pushed). Until Butler runs it, the menu icon is not highlighted on New, Edit and Summary.
+- WebPOS #931 nits: `webpos-931-review-fixes.patch` in this folder (on top of 128901005). Not applied: the checkout is on `staging`.
+- Do not commit `src/stores/index.js` (user's local permission bypass).
+- #797: description updated, 21 review threads answered (not resolved; the preview URL thread stays open). #797 conflicts with staging in PR_REVIEW.md only; the user merges. New screenshots in pr-797-screenshots/.
+- Open: walk-in rule (product), replies on #931, export has only loaded rows (shared grid), preview URL revert before merge, `npm install` for `jszpl`.

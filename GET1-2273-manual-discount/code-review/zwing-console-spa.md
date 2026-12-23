@@ -79,3 +79,24 @@ Run: eslint ✅ · prettier ✅ · `tests/utility/manualDiscountUtils.spec.js` 3
 | #16, #21 | Create: date error style like other fields; edit 111 (15 Dec): no red border |
 | #10 | Tried: Name lands before checkbox/#; reverted (Won't fix) |
 | Tests | utils spec 37/37; full vitest 1187 passed, 19 files fail only on missing `jszpl` (barcode labels, from staging) |
+
+## Himanshu's review of 2026-12-22/23 on #797 — fixed 2026-12-23 (uncommitted)
+
+| Point | Status |
+|---|---|
+| New/Edit as a page; `AllocatedStores`; `useUnsavedChangesGuard`; one page, no steps | Fixed |
+| Details as a page, `ManualDiscountSummary.vue` at `/:id/summary` | Fixed |
+| Switching the allocation asks first (worked in the sidebar, lost in the page) | Fixed |
+| AgGridWrapper dead code | Fixed: only the store registration is left |
+| Dates with time and offset | Fixed: `formatDateOnlyAsDateTime`, shared with Tax Recalculation |
+| `parseApiDate` / `formatDateForApi` duplicates | Fixed: shared helpers |
+| Ticks kept on search or filter | Fixed: cleared |
+| Empty state text | Fixed |
+| Copied filter rule | Fixed: `translateLabelFilter`, shared with Tax Recalculation |
+| Bulk limit and reload after one toggle | Fixed: as in Carry Bags |
+| Expired discounts look active | Fixed: "Expired" badge next to Valid Upto |
+| Discount Code pinned left | Fixed |
+| Store grid order, filters, gap | Fixed |
+| Validation timing, shorter texts, "(optional)" once, same labels | Fixed |
+| Constants, `labelColumn`, `HeaderField`, `fetchNodeGridList`, breadcrumb, `filter-fetched-options` | Fixed |
+| Preview URL in the workflow | Open: before merge |
