@@ -12,7 +12,7 @@ There is one list page. Create/edit and details open as **sidebars** over the li
 **Cluster store list is not paginated.** Clicking a cluster chip (details or form) opens a read-only `SelectStoresSidebar` with that cluster's stores. The data comes from `GET /console/cluster/store-list/:id` in zwing-services #2913. That endpoint returns every active store of the cluster in one response: no pagination, no limit. A cluster with 1,000 stores sends all 1,000 rows at once; the grid pages them only on the client (20 per page).
 - The endpoint is owned by #2913, so it is not changed here. A paginated version (or a limit) is needed there; once it exists, the sidebar can move to a server-side grid.
 - The same endpoint does not filter by `v_id` either (it reads by cluster id only), and it needs `cluster.view`. A user without it sees "You do not have access to view the stores of this cluster."
-- #2913 is not deployed yet, so `getClusterStores` (`src/stores/modules/coupon.js`, marked `TODO(ramdayalm)`) temporarily reads `https://pr-2913.stage-node.api.gozwing.com`. It must point back to `${VITE_NODE_API_BASE_URL}/console/cluster/store-list/:id` before merge.
+- `getClusterStores` (`src/stores/modules/coupon.js`, marked `TODO(ramdayalm)`) still reads the #2913 preview, `https://pr-2913.stage-node.api.gozwing.com`. #2913 was merged into `develop` on 2026-12-22, so that preview is gone and **the cluster stores sidebar currently shows no stores**. Fix: bring `develop` into the base branches, then point it back to `${VITE_NODE_API_BASE_URL}/console/cluster/store-list/:id`.
 
 **Assortment products** lists the assortment's include rules only (same query as Stock Audit), so a product excluded by the assortment can still be listed. See #3056.
 
@@ -77,8 +77,9 @@ Manual testing (browser, localhost against the #3056 preview, vendor 105, a role
 - List, search, details (status pill, chips), products sidebar (search, page 2, search stays visible), cluster stores sidebar from details and form (#2913 preview: CORS/auth OK).
 - Edit prefill, locked reference code, Update enabled only after a change, category opens on click, discard dialog.
 - Create validation (no API call), create, duplicate reference code (422 toast), edit (no `refCouponCode` sent), status change (Cancel reverts), delete.
-- After the review fixes: list columns and breadcrumb, products sidebar header/badge, Stock Audit v2 plan summary assortment sidebar.
-- Not tested: a role without `coupon-group.*` (or without `cluster.view`), stale rows with real data (needs #3056 with `isAvailable` deployed), Stock Audit `ManagePlan` sidebar.
+- After the review fixes, against the #3056 code run locally (same staging DB): list columns and breadcrumb; details with `isAvailable`; products sidebar; edit prefill; category typing ("2" → new name "2", "test" → existing Test); reference code equal to another group's coupon code → 422; create, edit, status (Cancel/Yes), delete; delete of a group deleted meanwhile → 404 → list reloads; Stock Audit v2 plan summary and `ManagePlan` assortment sidebars.
+- Stale rows checked by intercepting the details response in the browser (no such data on the test vendor): grey "(no longer available)" chips that open nothing; adding an inactive cluster → 400.
+- Not tested: a role without `coupon-group.*` (or without `cluster.view`), stale rows with real data, a non-partner group (none on the test vendor; covered by unit tests).
 
 ## Screenshots
 New screenshots (list, form sidebar, details sidebar, products and cluster stores sidebars, confirm dialogs) to be added.
@@ -114,13 +115,14 @@ Without them, the menu stays hidden and users can't open the page. The cluster c
 
 ## Checklist
 - [x] Code follows project style guidelines
-- [x] Self-review completed (round 1 findings fixed)
+- [x] Self-review completed (round 1 findings fixed in `af42dad77`)
 - [x] No new warnings/errors
 - [x] Build passes
 - [x] Linting passes
 - [ ] Temporary PR-2913 URL in `getClusterStores` (`src/stores/modules/coupon.js`, `TODO(ramdayalm)`) switched back to `${VITE_NODE_API_BASE_URL}` once zwing-services #2913 is deployed
-- [ ] Preview `VITE_NODE_API_BASE_URL` in `stage-preview-deployment.yaml` reverted before merge: temp commit `6d303a29b` (pr-3018, from `feature/manual-discount`) and this branch's `94aa717cc` (pr-3056). The two conflict on that line with the base; resolve when merging the base in.
+- [ ] Preview `VITE_NODE_API_BASE_URL` in `stage-preview-deployment.yaml` reverted before merge (temp: pr-3018 from `feature/manual-discount`, pr-3056 here; the base was merged in `bfe120b0b`, keeping pr-3056).
 
 
 [GET1-2273]: https://ginesysone.atlassian.net/browse/GET1-2273?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
+
 

@@ -1,7 +1,7 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: self-review round 1 fixed in both worktrees (uncommitted; user commits); PR descriptions to update
+Phase: round 1 fixes committed + pushed (SPA af42dad77 + base merge bfe120b0b, services d61fe1a05); waiting for review
 Last updated: 2026-12-22
 
 ## Branches
@@ -58,3 +58,9 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
 - All flows pass against the worktree backend on :5001 (tests.md). Fix during the run: stale chip class `e-badge-secondary` → `e-badge-gray` (looked like a normal chip).
 - PR #2913 (cluster CRUD + `store-list/:id`) merged into develop today (`f45fc777e`); its preview is gone, so the TEMP URL in `getClusterStores` fails. Needs: develop → feature/manual-discount → feature/coupon, then point `getClusterStores` at `${nodeApiBaseURL}/console/cluster/store-list/${clusterId}` (decision pending with user).
 - Local-only, never commit: `zwing-services-coupon` `nodemon.json`, `packages/data-schemas/src/core/tenant-options-factory.ts`; SPA `.env` points at localhost:5001 (gitignored; was pr-3056).
+
+## 2026-12-22 — committed + pushed, PR comments answered
+- Services `d61fe1a05` (never-commit files left out). SPA `af42dad77`, then `bfe120b0b` merges `feature/manual-discount` (24 commits; conflict in the preview URL line resolved keeping pr-3056). #806 now MERGEABLE. Coupon + manual discount + Stock Audit specs: 96 passed after the merge.
+- Gemini threads on #806 answered (4 replies: list strings, DetailsView/FormView gone, DiscardDialog v-html). #3056: comment that the cast is in d61fe1a05; the manual-discount.ts points are still open on #3018 (not fixed there yet).
+- PR descriptions updated (local-backend run, #2913 merged → cluster stores sidebar empty until develop is merged in and the TEMP URL reverted).
+- Next: decision on develop merge + TEMP URL revert; no-permission role test; new screenshots; Jira (ask first).

@@ -64,7 +64,7 @@ The behaviour matches the legacy flow, with these changes:
 ## Known limitations
 - The assortment product list uses the assortment's include rules only (same query as Stock Audit), so a product excluded by the assortment can be listed. POS applies both. To fix later in the shared query.
 - The category list is not vendor-scoped (legacy, by decision).
-- The SPA cluster → stores sidebar depends on #2913, whose `store-list/:id` has no pagination and no `v_id` filter.
+- The SPA cluster → stores sidebar uses #2913's `store-list/:id` (merged into `develop` on 2026-12-22, not yet in this branch's base), which has no pagination and no `v_id` filter.
 - The legacy coupon page is switched off for migrated tenants. If it were still used, activating a group there could make a group deleted here redeemable again (legacy does not read `deleted_at`).
 
 ## Database
@@ -86,7 +86,9 @@ The behaviour matches the legacy flow, with these changes:
   - `coupon-assortment-products.spec.ts` (4).
 - Smoke: `test/smoke/console-coupon-group-api.smoke.spec.ts` (10): every route, status codes, DTO 422s, 404, 403 without the permission. Run with stub services.
 - `tsc --noEmit` (console-service app and `test/tsconfig.json`): clean. eslint on the new files: clean.
-- Preview (pr-3056) with the SPA, 2026-12-22, role with every `coupon-group.*` permission: list/search, details, assortment-products, create, duplicate reference code 422, update without `refCouponCode`, update-status, delete. A role without `coupon-group.*` was not tested.
+- Preview (pr-3056) with the SPA, 2026-12-22, role with every `coupon-group.*` permission: list/search, details, assortment-products, create, duplicate reference code 422, update without `refCouponCode`, update-status, delete.
+- After the review fixes (`d61fe1a05`), run locally against the staging DB with the SPA: details `isAvailable`, assortment-products, reference code equal to another group's coupon code → 422, create, update, status, delete; delete/status/details of a deleted group → 404; adding an inactive cluster on update → 400.
+- Not tested: a role without `coupon-group.*`; saved-but-unavailable mappings with real data and non-partner groups (none on the test vendor; covered by unit tests).
 
 ## Screenshots / Logs
 See the SPA PR.
@@ -139,3 +141,4 @@ Without these, the menu stays hidden and the APIs return 403.
 [GET1-2677]: https://ginesysone.atlassian.net/browse/GET1-2677?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
 [GET1-2678]: https://ginesysone.atlassian.net/browse/GET1-2678?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
 [GET1-2679]: https://ginesysone.atlassian.net/browse/GET1-2679?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
+

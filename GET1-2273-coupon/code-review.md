@@ -4,8 +4,8 @@ Findings live in `code-review/<repo>.md` (Status: Open / Fixed (`<commit>`) / Wo
 
 | Repo | PR | Base | Last reviewed | File | Open (B / S / N / Q) |
 |---|---|---|---|---|---|
-| zwing-console-spa | #806 | feature/manual-discount | `584564f3f` (2026-12-22) | `code-review/zwing-console-spa.md` | 2 / 0 / 0 / 0 (blockers are pre-merge items; rest fixed uncommitted) |
-| zwing-services | #3056 | feature/manual-discount | `9ba5109bc` + staged cast fix (2026-12-22) | `code-review/zwing-services.md` | 0 / 0 / 0 / 0 (all fixed uncommitted, #5 won't fix, #6 user, #7 PR note) |
+| zwing-console-spa | #806 | feature/manual-discount | `584564f3f` (2026-12-22) | `code-review/zwing-console-spa.md` | 2 / 0 / 0 / 0 (blockers are pre-merge items; rest fixed in `af42dad77`) |
+| zwing-services | #3056 | feature/manual-discount | `9ba5109bc` + staged cast fix (2026-12-22) | `code-review/zwing-services.md` | 0 / 0 / 0 / 0 (fixed in `d61fe1a05`, #5 won't fix, #6 user, #7 PR note) |
 
 Round 1 (2026-12-22) was written by two reviewer subagents from the code. The main session checked the Should-fix items against the code: SPA 3/4/5 and services 1 (no v_id on assortments; legacy filtered by `Auth::user()->v_id`) and 2 are real.
 
