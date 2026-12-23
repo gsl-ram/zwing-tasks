@@ -1,4 +1,15 @@
-# Tests — last run 2026-12-16
+# Tests — last run 2026-12-23
+
+## 2026-12-23 — mappings kept when not sent (uncommitted)
+- services: `npx jest --config jest.unit.config.js apps/console-service/tests/coupon` — 47 passed (coupon-group 38: +3 update cases, +2 DTO cases); smoke `console-coupon-group-api` 11 passed (+1); `tsc` app + `test/tsconfig.json` clean; eslint/prettier clean.
+- SPA: `npx vitest run tests/views/Coupon tests/utility/couponUtils.spec.js tests/stores` — 23 files / 167 passed (ManageCouponGroup 16: update sends no unchanged list, only the changed cluster list, reorder = no change; couponUtils 18: omit equal lists on update, all lists on create); eslint/prettier clean.
+- Browser 2026-12-23 on 5174 (coupon Chrome 9334) + console-service :5001 from zwing-services-coupon dist (built with the change), staging DB vendor 105. Test group 19 (C7961QCN00006, ref CLMAP1223) created via API with get [1182,1183], clusters [2,4]; deleted at the end by Claude.
+  - Rename only, while another save set clusters [2,4,5]: request had no id lists; group kept get [1182,1183] and clusters [2,4,5]. PASS
+  - Clusters changed only in the UI (stale form), while another save set get [1182]: request sent only `clusterIds:[2,4]`; get stayed [1182]. PASS
+  - Clusters cleared in the UI: `clusterIds:[]` sent; list shows Assortment "coupon", Redemption Stores "All Stores"; summary the same. PASS
+  - Not checked in the browser: the DB flag columns (`is_cluster` etc.); covered by unit tests.
+
+# Tests — run 2026-12-16
 
 ## zwing-services
 - `npx jest --config jest.unit.config.js apps/console-service/tests/coupon-group.spec.ts` — 18 passed

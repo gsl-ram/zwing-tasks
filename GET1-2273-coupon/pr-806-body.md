@@ -19,7 +19,7 @@ Edit and delete are new compared with legacy. The reference code is locked after
 
 **Assortment products** lists the assortment's include rules only (same query as Stock Audit), so a product excluded by the assortment can still be listed. See #3056.
 
-**Every save sends all mapping lists.** If two people edit the same group, the second save puts back the assortments or clusters the first one changed. A follow-up in #3056 (the update keeps a list that is not sent) will let this page send only the lists that changed.
+**Edit sends only the mapping lists that changed.** An update leaves out an assortment or cluster list that equals the loaded one (order ignored), and the API (#3056) keeps those mappings. So a save that only renames the group no longer puts back lists someone else changed meanwhile. Two people changing the **same** list still last-write-wins. Deploy #3056 before (or with) this page: an older API treats a missing list as empty and would clear it.
 
 ## Type of Change
 - [ ] Bug fix
@@ -52,6 +52,7 @@ Edit and delete are new compared with legacy. The reference code is locked after
 - Save and Discard are in `InventoryHeader`. `useUnsavedChangesGuard` asks before unsaved changes are lost (Discard, back arrow, breadcrumb, menu, browser Back).
 - **Update asks first** ("Update Coupon Group"): a change applies to a code customers may already hold.
 - On edit, Update stays disabled until something changes. Create saves without a question.
+- **On edit, only the mapping lists that changed are sent** (`buildCouponPayload` compares with the loaded values, order ignored, like `omitUnchangedAllocation`); #3056 keeps a list that is not sent. Create sends every list.
 - Saved rows that can no longer be picked (a deleted assortment, an inactive or deleted cluster) stay selected and are labelled "(no longer available)" until the user removes them.
 - A non-Partner group sent to the edit route goes to its summary instead.
 
@@ -77,12 +78,14 @@ Edit and delete are new compared with legacy. The reference code is locked after
 - [ ] Tested in staging (if applicable)
 
 Unit tests: full suite 188 files / 2174 passed. Coupon, Cluster, Manual Discount and Stock Audit specs: 27 files / 193 passed (rerun on the pushed head `0efe629c9`).
-- `views/Coupon/ManageCouponGroup.spec.js` (15): create without a question; field errors on leave; edit prefill with the locked code; update confirm and cancel; chips; category typing; long description; 404 and non-Partner redirects; double click; unsaved-changes guard.
+- `views/Coupon/ManageCouponGroup.spec.js` (16): create without a question; field errors on leave; edit prefill with the locked code; update confirm and cancel; update sends no unchanged list, and only the changed cluster list (a reorder is no change); chips; category typing; long description; 404 and non-Partner redirects; double click; unsaved-changes guard.
 - `views/Coupon/CouponGroupSummary.spec.js` (7)
 - `views/Coupon/ListView.spec.js` (10)
 - `components/Cluster/ClusterStoresSidebar.spec.js` (3)
 - `components/Coupon/MappedRowChip.spec.js` (3)
-- `utility/couponUtils.spec.js`, `stores/modules/coupon.spec.js`
+- `utility/couponUtils.spec.js` (18, incl. leaving out equal lists on update and sending all on create), `stores/modules/coupon.spec.js`
+
+After the mapping change (`b1b072edf`): Coupon views, `couponUtils` and store specs 23 files / 167 passed.
 
 eslint and prettier are clean on the changed files.
 
@@ -95,6 +98,13 @@ Manual testing (localhost 5174 against the #3056 code run locally, staging DB, v
 - Cluster list stores panel.
 
 The test group (id 18) was created and deleted during the run.
+
+Mapping lists (`b1b072edf` with #3056 `c3705549f` run locally), 2026-12-23, test group 19:
+- Rename only, while another save changed the clusters: the request had no id lists, and the other save's clusters and the assortments were kept.
+- Clusters changed on a page opened before another save changed the assortments: only `clusterIds` was sent, and the other save's assortments were kept.
+- Clusters cleared: `clusterIds: []` sent; list and summary show "All Stores".
+
+Group 19 was deleted after the run.
 
 ## Screenshots
 New screenshots (list, summary, new/edit pages, panels, dialogs) to be added.

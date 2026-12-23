@@ -96,3 +96,18 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
 - SPA feature/coupon pushed `1189e733b..0efe629c9`: 17e1ad87e (products grid id), e26f0790a (shared cluster panel), 711da93d3 (useRowConfirmActions), fdd437126 (pages), d1de26314 (AGENTS.md out), 0efe629c9 merges Himanshu's remote 1189e733b (PR_REVIEW.md only). Specs 27/193 on the head.
 - #806 description posted (copy `pr-806-body.md`); 19 thread replies posted; summary comment 7997633027. Not replied: preview URL thread (still open).
 - Next: #3056 API change for mapping lists (update keeps a list not sent) + SPA sends only changed lists; preview URL revert before merge; new screenshots.
+
+## 2026-12-23 — mappings: update keeps lists not sent (NOT committed, user: "commit mat karna")
+- Services (`zwing-services-coupon`, feature/coupon, uncommitted): `dtos/coupon-group.ts` id lists moved off the shared base; create keeps `[]` defaults, update has optional lists (`null`/missing = unset) via an `IdList()` decorator. `services/coupon-group.ts` update loads saved mappings once, validates only sent lists, sets only the flags of sent lists, rebuilds buy+get from saved rows when only one is sent. Repository `replaceMappings` leaves a table alone when its list is `undefined`.
+- SPA (`zwing-console-coupon`, feature/coupon, uncommitted): `buildCouponPayload(form, id, original)` leaves out id lists equal to the loaded ones (sorted); ManageCouponGroup keeps `loadedForm`.
+- Tests: services coupon unit 47/47, smoke 11/11, tsc app + test clean, eslint/prettier clean. SPA Coupon views + couponUtils + stores 23 files / 167 passed; eslint/prettier clean. Browser on 5174 all pass (tests.md; group 19 created and deleted by Claude).
+- Deploy order: #3056 before/with #806 (old API would clear a list the SPA leaves out).
+- Drafts updated (not posted): `pr-806-body.md` Known limitations, `pr-3056-body.md` update/DTO/tests.
+- Next: user reviews + commits; post the updated descriptions; preview URL revert before merge; screenshots.
+
+## 2026-12-23 — mappings change committed, pushed, posted
+- Services feature/coupon pushed `93cea95cd..c3705549f` (feat(coupon): keep the mapping lists an update does not send). nodemon.json + tenant-options-factory.ts left uncommitted.
+- SPA feature/coupon pushed `0efe629c9..b1b072edf` (feat(coupon): send only the mapping lists that changed on update).
+- #806 and #3056 descriptions updated (copies `pr-806-body.md`, `pr-3056-body.md`). Reply on the #806 mappings thread (5031452464): discussion_r5035413526. #3056 has no open review threads.
+- Next: preview URL revert before merge; new screenshots for #806; codeowner sign-off (user); Jira comment (ask first). Idea parked by user: status/delete on the summary page.
+- 2026-12-23: SPA `e4adf4bd3` pushed — summary page shows Applicability inside the Coupon Information accordion (user trial, liked it; divider tried and dropped). #806 description line "Coupon Information and Applicability with `HeaderField`" not updated yet.

@@ -78,7 +78,7 @@ Reference: Tax Recalculation (`views/TaxRecalculation/*`, `router/settings/taxRe
 - Constants (`ACTION`, `ACTION_LABEL`, `ROW_CLICK_IGNORED_COLUMNS`, cluster panel messages) in `constants/coupon.js`.
 - AGENTS.md change out of this PR (revert it here; separate PR if wanted).
 
-### D. Saves must not overwrite mappings (question 4; needs #3056)
+### D. Saves must not overwrite mappings (question 4; needs #3056) — done 2026-12-23, not committed
 - Services: update DTO lists optional; a list not sent is kept (no `[]` default on update); create keeps `[]` = all.
 - SPA: send only the lists that changed vs the loaded values (like `omitUnchangedAllocation`).
 

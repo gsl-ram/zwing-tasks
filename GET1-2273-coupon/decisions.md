@@ -106,3 +106,9 @@ Why: user choice. List, create/edit and view are separate routes.
 - "All Products"/"All Stores" in the list: NamesListCell `allKey` (row flags set in the store's `mapRow`), so they read as values, not as an empty grey cell.
 - Deferred by the user: API keeps mapping lists that are not sent (question 4).
 - AGENTS.md rules moved out of this PR (`agents-md-rules.patch`).
+
+## 2026-12-23 — Mapping lists on update (question 4, done)
+- Update: an id list not sent (or `null`) keeps its saved mappings and its flag; `[]` clears it. Create unchanged (`[]`/missing = all).
+- Buy and get assortments share `cp_grp_assortment_mapping`; when only one list is sent the other is rebuilt from the saved rows (rows whose assortment no longer exists are dropped then, as before). Neither sent: the table is not touched.
+- SPA sends a list only when it differs from the loaded one (order ignored), like Manual Discount's `omitUnchangedAllocation`. The form never edits purchase assortments, so they are never sent on update now (before: sent back unchanged).
+- Rejected: diff-based add/remove per id (more repo code, same result for the console); always sending all lists (overwrites concurrent edits).

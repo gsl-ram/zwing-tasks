@@ -48,11 +48,12 @@ The behaviour matches the legacy flow, with these changes:
 - `services/coupon-group.ts` (`CouponGroupService`):
   - **create**: generates the coupon code, checks the reference code is unique (`422 Reference Coupons Code Already Exist!`), creates the category when a new name is typed, checks the assortment types (`CP_BUY` / `CP_GET`) and clusters, then inserts the group with the legacy Partner defaults, its coupon and the mappings.
   - **update**: Partner groups only. Updates name, description, category and mappings, never the reference code. Sets `updated_by`/`updated_at`. A group deleted meanwhile gives 404.
+    - Each id list (`buyAssortmentIds`, `getAssortmentIds`, `clusterIds`) is optional. A list that is not sent (or `null`) keeps its saved mappings and its `buy_assortment` / `get_assortment` / `is_cluster` flag; `[]` clears it (all products / all stores). Buy and get share one table, so when only one of them is sent the other is rebuilt from the saved rows. The SPA (#806) sends only the lists that changed, so a rename does not overwrite mappings changed by someone else.
   - **update-status**: sets the status of the group and its coupons (`updated_by`/`updated_at` too).
   - **delete**: sets `INACTIVE` + `deleted_at` / `deleted_by` / `updated_by` on the group and its coupons.
 - `services/coupon-assortment-products.ts` (`CouponAssortmentProductsService`): same product query as `/console/audit-plan/products`, behind the coupon permission, for coupon assortments of the vendor only.
 - Coupon code in the legacy format (`voucher_code_generate`): `C` + `7` + vendor code + base62 year/month/day + 5-digit daily counter, e.g. `C7961QCG00001`. The vendor row is locked (`FOR UPDATE`) while the next number is read, so two creates cannot get the same code.
-- `dtos/coupon-group.ts`: list, id (`@Min(1)`), create, update, status and assortment-products DTOs. Name and description (max 5000) are required. The category is either `categoryId` or a new `categoryName`. Mapping lists default to `[]`.
+- `dtos/coupon-group.ts`: list, id (`@Min(1)`), create, update, status and assortment-products DTOs. Name and description (max 5000) are required. The category is either `categoryId` or a new `categoryName`. Mapping lists default to `[]` on create; on update a list left out stays unset (kept).
 - `transformers/coupon-group`: list, details and option responses.
 
 **Data layer** (`packages/data-schemas`, additive)
@@ -82,14 +83,15 @@ The behaviour matches the legacy flow, with these changes:
 - [ ] Verified on staging
 - [ ] Verified on UAT
 
-- Unit (`npx jest --config jest.unit.config.js apps/console-service/tests/coupon`): 32 tests.
-  - `coupon-group.spec.ts` (28): create (mappings and flags, vendor filter, duplicate reference code with rollback, new category inside the transaction, rollback on failure, wrong assortment type, unknown cluster), update (no reference code, saved-but-unavailable mappings kept, unavailable added assortment refused, deleted meanwhile → 404, inactive category, Partner only, 404), status, delete (`updated_by`, soft delete, blocked when redeemed), details, options, details `isAvailable`, DTO rules.
-  - `coupon-assortment-products.spec.ts` (4).
-- Smoke: `test/smoke/console-coupon-group-api.smoke.spec.ts` (10): every route, status codes, DTO 422s, 404, 403 without the permission. Run with stub services.
+- Unit (`npx jest --config jest.unit.config.js apps/console-service/tests/coupon`): 47 tests.
+  - `coupon-group.spec.ts` (38): create (mappings and flags, vendor filter, duplicate reference code with rollback, new category inside the transaction, rollback on failure, wrong assortment type, unknown cluster), update (no reference code, saved-but-unavailable mappings kept, unavailable added assortment refused, deleted meanwhile → 404, inactive category, Partner only, 404, lists not sent keep their mappings and flags, only discount assortments sent keeps the saved purchase ones, empty cluster list clears only clusters), status, delete (`updated_by`, soft delete, blocked when redeemed), details, options, details `isAvailable`, DTO rules (update leaves a list not sent or `null` unset, and still checks a list that is sent).
+  - `coupon-code.spec.ts` (5), `coupon-assortment-products.spec.ts` (4).
+- Smoke: `test/smoke/console-coupon-group-api.smoke.spec.ts` (11): every route, status codes, DTO 422s, 404, 403 without the permission, update without id lists reaches the service with them unset. Run with stub services.
 - `tsc --noEmit` (console-service app and `test/tsconfig.json`): clean. eslint on the new files: clean.
 - Preview (pr-3056) with the SPA, 2026-12-22, role with every `coupon-group.*` permission: list/search, details, assortment-products, create, duplicate reference code 422, update without `refCouponCode`, update-status, delete.
 - After review round 2 (`ac4e37ffc`, merged with the latest `feature/manual-discount`), run locally against the staging DB, API and UI: list without `buyAssortments`, search and sort; create with codes `C7961QCN00001`-`00003` and coupons_sequence +1; a new category created once and then reused; duplicate reference code → 422; edit (reference code unchanged); status (group + coupon); delete; delete/status/update/details of a deleted group → 404; cluster stores sidebar from `/console/cluster/store-list/:id`. Unit 104/104 (coupon-group, coupon-code, coupon-assortment-products, manual-discount), smoke 10/10.
 - After the review fixes (`d61fe1a05`), run locally against the staging DB with the SPA: details `isAvailable`, assortment-products, reference code equal to another group's coupon code → 422, create, update, status, delete; delete/status/details of a deleted group → 404; adding an inactive cluster on update → 400.
+- After the mapping-lists change (`c3705549f`), locally against the staging DB with the SPA (#806 `b1b072edf`): update with no id lists keeps every mapping; only `clusterIds` sent keeps the assortments another save had changed; `clusterIds: []` clears the clusters only (list and summary show "All Stores"). Unit 47/47, smoke 11/11, `tsc` app + tests clean.
 - Not tested: a role without `coupon-group.*`; saved-but-unavailable mappings with real data and non-partner groups (none on the test vendor; covered by unit tests).
 
 ## Screenshots / Logs
