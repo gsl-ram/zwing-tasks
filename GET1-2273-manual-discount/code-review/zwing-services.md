@@ -4,6 +4,43 @@ PR: zwing-services#3018 · base `develop` · branch `feature/manual-discount` ·
 Status per finding: Open / Fixed (`<commit>`) / Won't fix (reason) / Not a bug.
 Each new review round goes on top as a new `### … reviewed at <commit>` section.
 
+### zwing-services #3018 — reviewed at `f7743eb4d` (2026-12-23)
+
+Format: `../../_template/code-review-pr.md` (🔴 Critical / 🟠 Major / 🟡 Minor / 🔵 Suggestion). Numbering goes on from the last round.
+Checks run:
+- unit `manual-discount.spec.ts` 60/60 ✅, also with `TZ=UTC`.
+- smoke `console-manual-discount-api.smoke.spec.ts` 10/10 ✅.
+- core-billing jest 13 suites / 201 tests ✅ (after `pnpm run build:packages`; see the note below).
+- `tsc --noEmit -p apps/console-service/tsconfig.app.json` ✅.
+- eslint on the manual-discount files ✅.
+- `core-billing/src/services/manual-discount.ts`: eslint shows 7 import-order errors, all pre-existing; this PR changes only line 104.
+- GitHub CI: build ✅, CodeQL ✅, deploy ✅.
+
+Diff vs `develop`: 25 files, +2934/−15. The branch is 1 commit behind `develop` (#3130, unrelated).
+
+No 🔴 or 🟠 findings. The earlier round's fixes hold.
+
+| # | Severity · Section | File:Line | Issue | Why it matters | Recommendation | Status |
+|---|---|---|---|---|---|---|
+| 18 | 🟡 Minor · Code Quality | `apps/console-service/src/services/gstin.ts:8-14`, `tests/gstin.spec.ts` | The develop merge `c4f21cc6f` reordered the imports in two GSTIN files. `develop`'s copy is lint-clean; ours gives 2 `import-x/order` errors. | Unrelated existing files show up in the diff (AGENTS.md: codeowner), and lint fails on them. They are also not in the PR's "Existing files changed" list. | `git checkout origin/develop -- apps/console-service/src/services/gstin.ts apps/console-service/tests/gstin.spec.ts`; afterwards the diff vs `develop` must be empty for both. | Open |
+| 19 | 🟡 Minor · Logging | `apps/console-service/src/services/manual-discount.ts:118` | `getCustomerGroupOptions(ctx).catch(() => [])` swallows the CRM error with no log. | If CRM is down or misconfigured, details quietly shows group ids without names, and nobody learns why. The PR checklist "Sufficient logging" is also unticked. | `.catch(err => { this.logger.warn({ err, tenantId: ctx.tenantId }, 'CRM groups unavailable for manual discount details'); return []; })` (the Logger the service already uses, or inject one). | Open |
+| 20 | 🟡 Minor · Types & Validation | `apps/console-service/src/dtos/manual-discount.ts:115-120`, `services/manual-discount.ts:344-345` | `@IsDateString()` also accepts a full ISO datetime (`2026-12-25T20:00:00Z`), and the service then keeps `.slice(0, 10)`. | That datetime is 26 Dec in IST but is stored as 25 Dec: the UTC date is taken, not the IST one used everywhere else. The SPA sends `YYYY-MM-DD` today, so this only bites other clients. | Accept date-only: `@Matches(/^\d{4}-\d{2}-\d{2}$/, { message: '… must be YYYY-MM-DD' })` together with `@IsDateString()`. Add one DTO test. | Open |
+| 21 | 🔵 Suggestion · Constants | `services/manual-discount.ts:371`, `dtos/manual-discount.ts:30` | `'P'` literal, and a local `MANUAL_DISCOUNT_TYPES = ['A','P']`. | data-schemas already has `ChargeBehaviorEnum { AMOUNT='A', PERCENTAGE='P' }` (`enums/discounts.ts:12`). | `@IsIn([ChargeBehaviorEnum.AMOUNT, ChargeBehaviorEnum.PERCENTAGE])` and `=== ChargeBehaviorEnum.PERCENTAGE`. Optional: the schema type uses `'A' \| 'P'` too. | Open |
+| 22 | 🔵 Suggestion · Performance | `services/manual-discount.ts:116-119` | To name a few saved group ids, details pages through **all** CRM groups (500 per call, up to 100 calls). | Opening a CG discount costs N CRM calls on a tenant with many groups. The edit form needs all options anyway; details does not. | Check whether CRM can filter by id. If it can, fetch only the saved ids; if not, keep it and note the cost in a comment. | Open |
+| 23 | 🔵 Suggestion · Performance / Database | `packages/data-schemas/src/tenant-repositories/manual-discount.ts:161-168` | The list's allocation subquery runs `GROUP BY md_id` over the whole `md_allocations` table on every list call, before the page filter. | It is fine at today's size (one DB per tenant, few discounts). It grows with stores × discounts, and the list is the most-hit route. | Later: put a `WHERE md_id IN (page ids)` inside the subquery, or use correlated `EXISTS`/`COUNT` subselects. No change needed now. | Open |
+| 24 | 🔵 Suggestion · Architecture | `tenant-repositories/manual-discount.ts:240-243` | The repository writes back to `dto.selectCols` (adds `allocateTo`). | Mutating a caller's input in a shared repository is a side effect that is easy to miss when the DTO is reused (logging, retry). | `const selectCols = dto.selectCols?.length && !dto.selectCols.includes('allocateTo') ? [...dto.selectCols, 'allocateTo'] : dto.selectCols;`, then pass `{ ...dto, selectCols }`. | Open |
+| 25 | 🔵 Suggestion · Correctness (race) | `services/manual-discount.ts:150,356-367` | `ensureUniqueName` runs before the transaction, and there is no unique index on the name. | Two creates with the same name at the same moment can both pass. The risk is low (manual admin action), and legacy had no check at all. | Accept, or move the check inside the trx after `nextDiscountCode`'s `FOR UPDATE` on the vendor row, which serialises creates per tenant. | Open |
+| 26 | 🔵 Suggestion · Readability | `http/controllers/manual-discount.ts:152` | The message counts `dto.ids.length`, although the service returns `updated` and `unchanged`. | "3 discounts activated" when 2 were already active is a bit misleading. | Build the message from `result.updated.length`, and mention unchanged ones if any. | Open |
+
+**Note (not a finding):** `core-billing/test/manual-discount-item-list.test.ts` fails with `TS2339 description` until `pnpm run build:packages` is run, because core-billing reads the built data-schemas. `pnpm run test` builds packages first, so CI is fine.
+
+Previous round, still open: #8 (codeowner tagging), #17 (pre-existing sync, separate ticket).
+
+**PR description (re-checked):** up to date: API table, 4 DB changes, 60 unit + 10 smoke tests, deploy order. Left to do:
+- [ ] Remove the GSTIN files from the diff (#18), or list them.
+- [ ] Screenshots / logs section is empty.
+- [ ] "Sufficient logging" is unticked (see #19).
+
 ### zwing-services #3018 — reviewed at `cebbe20a5` (2026-12-17)
 
 Run: unit `manual-discount.spec.ts` 51/51 ✅ · `tsc -p apps/console-service` ✅ · eslint (changed files) ✅ · smoke: none exists for these routes.
