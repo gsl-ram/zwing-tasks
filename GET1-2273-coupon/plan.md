@@ -46,3 +46,45 @@ Edit is new; transaction fix; ref code required in the backend; detail API retur
 
 ## Edit rules (confirmed 2026-12-15)
 - Reference code locked. Assortments and clusters can change after a redemption.
+
+## Round 2 — Himanshu's review of #806 (2026-12-23) — DRAFT, waiting for approval
+Review: https://github.com/Ginesys-One/zwing-console-spa/pull/806#pullrequestreview-6477866943 (+ r5031476430 on pages).
+Work only in `zwing-console-coupon` / `zwing-services-coupon`, branch `feature/coupon`. `feature/manual-discount` is not touched.
+Reference: Tax Recalculation (`views/TaxRecalculation/*`, `router/settings/taxRecalculation.js`) for routes/pages, Cash Points (`CashPointSummary.vue`, `ManageCashPoint.vue`) for Summary + Manage.
+
+### A. Pages instead of side panels (SPA)
+- Routes in `router/customer-benefits.js` (`COUPON_ROUTE`): `list`, `new`, `:id(\d+)/summary`, `:id(\d+)/edit`, each with `permissionKeys` and a breadcrumb (… / Coupon Groups / New | Summary | Edit). The menu migration's `routes` list already names `-create`, `-details`, `-edit`; route names will match it (`customer-benefits-coupon-create`, `-details`, `-edit`), so no new migration.
+- `views/Coupon/CouponGroupSummary.vue`: `InventoryHeader` (back to list; Edit for Partner groups with update permission), Coupon Information + Applicability with `HeaderField`, chips as today; chips open the assortment-products and cluster-stores panels over the page.
+- `views/Coupon/ManageCouponGroup.vue` (create + edit by route): today's form fields, footer Save/Update + Discard, unsaved-changes guard on leaving (`useUnsavedChangesGuard`), the update confirmation dialog (done today, uncommitted), field checks on blur (name, reference code, category, description) plus the full check on save.
+- List: row click / name link → summary route; "New Coupon Group" button → new route; Edit action → edit route. `FormSidebar.vue` and `DetailsSidebar.vue` go.
+- Coupon Type field removed from the form (done today, uncommitted).
+
+### B. Shared code
+- `composables/useRowConfirmActions.js` (dialog config, status change, delete, row click) for the coupon list. Status change reloads in place (`refreshServerSide({ purge: false })`). Manual Discount can adopt it later (see question 1).
+- Cluster stores panel: move to `components/Cluster/ClusterStoresSidebar.vue` (open(cluster), loads through `useClusterStore().getClusterStores`, shows an error state after a failed load / 403), used by Coupons and by the Cluster list (`views/Settings/Cluster/ListView.vue`); `Coupon/ClusterStoresSidebar.vue` and `couponStore.getClusterStores` go (see question 3).
+- One `MappedRowChip` component for the four chip copies.
+- `getCouponGroupList` via `fetchNodeGridList`.
+- `useSidebarDiscard` is no longer needed once the form is a page (the page uses the unsaved-changes guard).
+
+### C. List and UI points
+- Empty state: "No coupon groups found" / "There are no coupon groups, or none match your search."
+- Pin Coupon Code left; Assortment and Redemption Cluster(s) columns with `NamesListCell` (+N) and a `maxWidth`.
+- Button "New Coupon Group".
+- Locked reference code looks locked (grey background, like Edit Batch).
+- Empty multiselects: same height as other inputs, placeholder centred.
+- Summary label "Reference Coupon Code" (no "(can be used to redeem)").
+- `AssortmentProductsSidebar` grid test id from `sidebarDataTestId`.
+- One exported Customer Benefits breadcrumb item (customer-benefits.js + gift-voucher.js).
+- Constants (`ACTION`, `ACTION_LABEL`, `ROW_CLICK_IGNORED_COLUMNS`, cluster panel messages) in `constants/coupon.js`.
+- AGENTS.md change out of this PR (revert it here; separate PR if wanted).
+
+### D. Saves must not overwrite mappings (question 4; needs #3056)
+- Services: update DTO lists optional; a list not sent is kept (no `[]` default on update); create keeps `[]` = all.
+- SPA: send only the lists that changed vs the loaded values (like `omitUnchangedAllocation`).
+
+### E. PR #806 description
+- Known limitations / checklist / deploy steps: cluster stores now use the normal base URL (`f1c9c8bef`); remove the #2913 preview text.
+
+### Tests
+- New specs for the summary page, manage page (create, edit, confirm, cancel, blur checks, unsaved guard), composable, shared cluster panel (also the Cluster list), chip; update the list spec; services spec for "list not sent = kept".
+- Browser run on 5174 in a separate Chrome (own profile/port), never the 5173 tab.
