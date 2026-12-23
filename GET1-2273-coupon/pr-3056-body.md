@@ -56,7 +56,8 @@ The behaviour matches the legacy flow, with these changes:
 - `transformers/coupon-group`: list, details and option responses.
 
 **Data layer** (`packages/data-schemas`, additive)
-- `CouponGroupConsoleRepository`: list (search, sort, pagination through `AgGridQueryBuilder`, with assortment and cluster names; the name subqueries only read the vendor's live groups), details, mappings, reference-code check, coupon insert/update, redemption check, code sequence.
+- `CouponGroupConsoleRepository`: queries only. List (search, sort, pagination through `AgGridQueryBuilder`, with the discount assortment and cluster names; the name subqueries only read the vendor's live groups, and a `SET_VAR(group_concat_max_len)` hint keeps long name lists whole), details, mappings, reference-code check, typed group/coupon/category inserts, `updateLiveGroup` (vendor, not deleted), redemption check, vendor lock and last code/sequence lookups.
+- The coupon code format (legacy `C` + `7` + vendor code + base 62 date + 5 digit daily sequence) is in `apps/console-service/src/helpers/coupon-code.ts` with its constants in `constants/coupon.ts`; the service builds the code and decides find-or-create for the category.
 - `cp_category` schema, coupon group types, and the `COUPON_GROUP_CONSOLE_REPOSITORY` token.
 
 **Shared files** (additive one-liners; codeowner sign-off requested): `apps/console-service/src/module.ts`, `dtos/index.ts`, `services/index.ts`, `transformers/index.ts`, `libs/common/src/enums/permission.ts` (`CouponPermissions`), `packages/data-schemas/src/constant.ts` (token), `tenant-repositories/index.ts`, `tenant-schemas/index.ts`, `types/index.ts`. Existing repositories (`CpGroupDbRepository` etc.) are not touched.
@@ -87,6 +88,7 @@ The behaviour matches the legacy flow, with these changes:
 - Smoke: `test/smoke/console-coupon-group-api.smoke.spec.ts` (10): every route, status codes, DTO 422s, 404, 403 without the permission. Run with stub services.
 - `tsc --noEmit` (console-service app and `test/tsconfig.json`): clean. eslint on the new files: clean.
 - Preview (pr-3056) with the SPA, 2026-12-22, role with every `coupon-group.*` permission: list/search, details, assortment-products, create, duplicate reference code 422, update without `refCouponCode`, update-status, delete.
+- After review round 2 (`ac4e37ffc`, merged with the latest `feature/manual-discount`), run locally against the staging DB, API and UI: list without `buyAssortments`, search and sort; create with codes `C7961QCN00001`-`00003` and coupons_sequence +1; a new category created once and then reused; duplicate reference code → 422; edit (reference code unchanged); status (group + coupon); delete; delete/status/update/details of a deleted group → 404; cluster stores sidebar from `/console/cluster/store-list/:id`. Unit 104/104 (coupon-group, coupon-code, coupon-assortment-products, manual-discount), smoke 10/10.
 - After the review fixes (`d61fe1a05`), run locally against the staging DB with the SPA: details `isAvailable`, assortment-products, reference code equal to another group's coupon code → 422, create, update, status, delete; delete/status/details of a deleted group → 404; adding an inactive cluster on update → 400.
 - Not tested: a role without `coupon-group.*`; saved-but-unavailable mappings with real data and non-partner groups (none on the test vendor; covered by unit tests).
 
@@ -141,4 +143,5 @@ Without these, the menu stays hidden and the APIs return 403.
 [GET1-2677]: https://ginesysone.atlassian.net/browse/GET1-2677?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
 [GET1-2678]: https://ginesysone.atlassian.net/browse/GET1-2678?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
 [GET1-2679]: https://ginesysone.atlassian.net/browse/GET1-2679?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
+
 

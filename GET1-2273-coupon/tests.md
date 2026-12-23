@@ -100,3 +100,16 @@ Setup: console-service from `zwing-services-coupon` on :5001 (local-only tunnel 
 - Delete + 404: group deleted through the store while the dialog was open, then Yes → 404 → list reloaded (ids 12 and 13 both deleted; 13 created for this re-run). Already-deleted id: delete/status/details all 404.
 - Stock Audit v2 ManagePlan (plan 204): "Assortment Lak_test_90", 27 Products, body does not scroll, header kept while closing. Nothing saved.
 Not tested: saved-but-unavailable mappings with real data (none on vendor 105; unit-tested), non-partner rows (none on vendor 105; unit-tested), a role without `coupon-group.*`.
+
+## 2026-12-23 — after the services round-2 fixes and the base merge (local backend :5001, staging DB, vendor 105)
+Branches: SPA `e958887aa` (merge of feature/manual-discount), services `2bd76e2e3` (merge) + round-2 fixes uncommitted.
+Automated: services unit 104/104 (coupon-group, coupon-assortment-products, coupon-code, manual-discount), smoke 10/10; SPA vitest 71/71 (coupon, manual discount, StockAudit, clusterUtils).
+Browser/API, all pass:
+- List: no `buyAssortments` in the response; names full; search (all columns, getAssortments, createdBy) and sort on getAssortments work.
+- API create x2 with a new category name: codes C7961QCN00001 / 00002 (2026-12-23 = QCN), coupons_sequence 14 / 15, category 4 created once and reused, partner columns NULL.
+- Duplicate ref code and a ref equal to another coupon code: 422.
+- Update (ref code ignored), status INACTIVE (group + coupon), delete (group + coupon soft deleted).
+- On the deleted group: delete, status, update and details all 404.
+- Details sidebar; cluster chip "Test Clusters" opens 10 stores from `/console/cluster/store-list/1` (200).
+- UI edit (name + clusters) → update 200, toast, list refresh; UI create → C7961QCN00003; UI status toggle dialog → INACTIVE; UI delete dialog x2.
+Test data left: groups 14, 15, 16 soft deleted; category 4 "Claude Test Cat 1223" (vendor 105, ACTIVE) stays: no delete in the app.

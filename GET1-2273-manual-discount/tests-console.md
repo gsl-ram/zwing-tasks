@@ -127,3 +127,18 @@ Result values: PASS, FAIL (with a note), SKIP (with the reason).
 | C-94 | Bulk activate/deactivate | Bulk Deactivate, confirm | "2 manual discounts deactivated successfully.", selection cleared || PASS |
 | C-95 | Bulk delete | Bulk Delete, confirm | "2 manual discounts deleted successfully.", rows gone || PASS (bulk delete run with 1 row; bulk activate/deactivate with 2) |
 | C-96 | Cleanup | Delete every `QA-MD-` record left | None left || PASS (both QA records deleted) |
+
+### Re-run 2026-12-23: services fixes #18-20 (uncommitted), Console :5173 → local console-service :5001
+
+| # | Case | Steps | Expected | Result |
+|---|---|---|---|---|
+| C-97 | Create bill level, stores | Fixed ₹75.5, min ₹500, 24–31 Dec, 2 stores | 200; dates sent as `YYYY-MM-DD`; row M9612312260001 (id 118) | PASS |
+| C-98 | Create item level, CG, today's date | 12.5%, assortment 45_disc_lak, 23–30 Dec, 2 groups | 200; id 119, M9612312260002 | PASS |
+| C-99 | Details of a CG discount (#19 path, CRM up) | Open 119 | Group code and name from CRM (CG00101 lakshay, CG00100 special customer) | PASS |
+| C-100 | Edit | 119: 15%, valid upto 31 Dec | 200; list shows 15%, 31 Dec | PASS |
+| C-101 | Datetime date refused (#20) | `validUpto` rewritten to `2026-12-31T20:00:00Z` in the update request | 422 "Valid Upto must be a date in YYYY-MM-DD format"; toast; form stays open; record still 15% | PASS |
+| C-102 | Status toggle | 118 deactivate, then activate | 200 both; `updated:[118]` | PASS |
+| C-103 | Bulk delete (cleanup) | 118 + 119, Delete (2) | "2 manual discounts deleted successfully."; list back to 88 | PASS |
+| C-104 | GSTIN after restore to develop (#18) | GSTIN list; Edit row 2, discard | List 22 rows; `GET /console/gstin/38` 200; nothing saved | PASS |
+
+Not testable in the browser: the #19 warn log (needs CRM down; unit test covers it).

@@ -3,15 +3,16 @@
 - PR: https://github.com/Ginesys-One/zwing-services/pull/3056 (`feature/coupon` → `feature/manual-discount`)
 - Reviewed commit: `2bca7259d` (2026-12-23), 22 files, +2820
 - Checklist: `_template/code-review-pr.md`
+- Fixes (2026-12-23, not committed): unit 42/42 (coupon-group, coupon-assortment-products, new coupon-code), smoke 10/10, `tsc` app + test clean, eslint/prettier clean, list query run on staging vendor 105 (read only).
 - Checks run on this commit: unit specs 32/32, smoke spec 10/10, `tsc --noEmit -p apps/console-service/tsconfig.app.json` clean.
 
 | # | Severity | Area | Finding | Status |
 |---|---|---|---|---|
-| 1 | 🟠 Major | Architecture | Business rules live in the repository | Open |
-| 2 | 🟡 Minor | Correctness | `updateStatus` / `delete` can write to a group deleted meanwhile | Open |
-| 3 | 🟡 Minor | Database | List name columns can be cut off by `group_concat_max_len` | Open |
-| 4 | 🟡 Minor | Types | `as never` casts turn off type checks on every write | Open |
-| 5 | 🔵 Suggestion | Performance | List still builds the buy-assortment names, which the SPA no longer shows | Open |
+| 1 | 🟠 Major | Architecture | Business rules live in the repository | Fixed (`ac4e37ffc`): repo returns data (`lockVendorCode`, `findLastCouponCode`, `findLastCouponSequence`, `findActiveCategoryIdByName`, `insertCategory`); code format in `helpers/coupon-code.ts` + `constants/coupon.ts`, find-or-create in the service; `tests/coupon-code.spec.ts` added |
+| 2 | 🟡 Minor | Correctness | `updateStatus` / `delete` can write to a group deleted meanwhile | Fixed (`ac4e37ffc`): repo `updateLiveGroup` (v_id + `deleted_at IS NULL`), 404 on 0 rows for update/status/delete; delete writes the group before its coupons; 2 specs added |
+| 3 | 🟡 Minor | Database | List name columns can be cut off by `group_concat_max_len` | Fixed (`ac4e37ffc`): `/*+ SET_VAR(group_concat_max_len = 401000) */` on the list statement; checked on staging MySQL 8.0.46-azure (hint reaches the derived tables) |
+| 4 | 🟡 Minor | Types | `as never` casts turn off type checks on every write | Fixed (`ac4e37ffc`): typed `insertGroup(CouponGroupInsert)`, `insertCoupon(CouponInsert)`, `updateLiveGroup(Partial<CpGroupDocument>)`; no `as never` left in the service |
+| 5 | 🔵 Suggestion | Performance | List still builds the buy-assortment names, which the SPA no longer shows | Fixed (`ac4e37ffc`): `buy_asrt` join, list column, type field and transformer key removed (details still returns `buyAssortments`) |
 
 ---
 

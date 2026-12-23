@@ -1,7 +1,7 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: round 1 fixes committed + pushed (SPA af42dad77 + base merge bfe120b0b, services d61fe1a05); waiting for review
+Phase: round 1 pushed (SPA af42dad77 + bfe120b0b, services d61fe1a05). 2026-12-23: services round-2 review fixes (5) done in the worktree, NOT committed (user: don't commit yet); SPA getClusterStores TEMP URL reverted, NOT committed
 Last updated: 2026-12-22
 
 ## Branches
@@ -64,3 +64,19 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
 - Gemini threads on #806 answered (4 replies: list strings, DetailsView/FormView gone, DiscardDialog v-html). #3056: comment that the cast is in d61fe1a05; the manual-discount.ts points are still open on #3018 (not fixed there yet).
 - PR descriptions updated (local-backend run, #2913 merged → cluster stores sidebar empty until develop is merged in and the TEMP URL reverted).
 - Next: decision on develop merge + TEMP URL revert; no-permission role test; new screenshots; Jira (ask first).
+
+## 2026-12-23 — services round 2 + cluster URL
+- Services review round 2: `code-review/zwing-services-round2-findings.md`, all 5 fixed in `zwing-services-coupon`, uncommitted. New files: `apps/console-service/src/constants/coupon.ts`, `src/helpers/coupon-code.ts`, `tests/coupon-code.spec.ts`. The list API no longer returns `buyAssortments` (SPA list does not use it).
+- SPA `getClusterStores` points to `${nodeApiBaseURL}/console/cluster/store-list/:id` again (TEMP pr-2913 URL gone), uncommitted. `.env` now uses pr-3056 (gitignored).
+- develop (#2913 cluster) was merged into feature/manual-discount (`f7743eb4d`) and feature/coupon (`2bca7259d`); pr-3056 has the cluster route.
+- Next: user says when to commit; PR #3056 needs a redeploy for the round-2 changes before preview testing.
+
+## 2026-12-23 — base merged into feature/coupon (not pushed)
+- SPA: `e958887aa` merges origin/feature/manual-discount (clean; brings cluster #762, batch/serial #802). Not pushed.
+- Services: `2bd76e2e3` merges origin/feature/manual-discount; conflict in `libs/common/src/enums/permission.ts` (CouponPermissions vs Batch/SerialPermissions), both kept. Not pushed. Round-2 fixes still uncommitted on top.
+- Base's own batch test files fail `tsc -p apps/console-service/tsconfig.app.json` (TS2554 arg counts; files identical to base; jest passes). Not ours.
+- Full test run passed (see tests.md). SPA `.env` still points to localhost:5001.
+
+## 2026-12-23 — pushed
+- Services `ac4e37ffc` (round-2 fixes) + merge `2bd76e2e3` pushed to feature/coupon; SPA merge `e958887aa` pushed. feature/manual-discount untouched (user: do not change it).
+- #3056 description updated (repository/helper split, round-2 test run); copy in `pr-3056-body.md`. #3056 MERGEABLE.
