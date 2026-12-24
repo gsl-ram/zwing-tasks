@@ -111,3 +111,11 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
 - #806 and #3056 descriptions updated (copies `pr-806-body.md`, `pr-3056-body.md`). Reply on the #806 mappings thread (5031452464): discussion_r5035413526. #3056 has no open review threads.
 - Next: preview URL revert before merge; new screenshots for #806; codeowner sign-off (user); Jira comment (ask first). Idea parked by user: status/delete on the summary page.
 - 2026-12-23: SPA `e4adf4bd3` pushed — summary page shows Applicability inside the Coupon Information accordion (user trial, liked it; divider tried and dropped). #806 description line "Coupon Information and Applicability with `HeaderField`" not updated yet.
+
+## 2026-12-24 — #797 composable merged + link + audit fields (NOT committed; user asks before commit/push/post)
+- SPA (`zwing-console-coupon`): merge of origin/feature/manual-discount staged (conflict only in `useRowConfirmActions.js`, took #797's; `rowActions.js` identical). Unstaged on top: Coupon Code `RenderRouterLink` (ListView), summary audit fields (CouponGroupSummary), ListView spec (real DOM row click + link check), summary spec (+2).
+- Services (`zwing-services-coupon`): details return `createdBy` / `updatedBy` names via `VendorAuthDbRepository` (as MD `f4e4e6a0e`); transformer + 2 unit tests. Services feature/coupon does not have MD's `f4e4e6a0e` merged (not needed for coupon).
+- Tests + browser pass (tests.md). Draft reply for discussion_r5031452416 (edit comment 5034418712): `reply-composable-update.md`.
+- Next on OK: commit merge, commit SPA changes, commit services, push both, edit the reply, update #806/#3056 descriptions.
+- 2026-12-24 committed + pushed: SPA `e4adf4bd3..cd29985ed` (merge `952626e35` of #797's composable; `cd29985ed` code link + summary audit fields). Services `a309224a5..dfe7ed0b8` (origin had a new MD merge `a309224a5` by Ram; my commit replayed on top, coupon + MD unit 113/113, smoke 11/11). Reply 5034418712 on the composable thread edited. #806 and #3056 descriptions updated (also fixed the outdated "sidebars" note in #3056's deploy step).
+- Next: preview URL revert before merge; screenshots for #806; codeowner sign-off; Jira comment (ask first).

@@ -1,4 +1,11 @@
-# Tests — last run 2026-12-23
+# Tests — last run 2026-12-24
+
+## 2026-12-24 — merge of #797 composable, Coupon Code link, summary audit fields (uncommitted)
+- services: coupon unit 49/49 (+2: details user names, no names when unset/gone); smoke 11/11; tsc app + tests clean; eslint/prettier clean.
+- SPA: Coupon views/components, Cluster, couponUtils, coupon store, useRowConfirmActions, Manual Discount views, Cluster list — 12 files / 106 passed; eslint/prettier clean.
+- Browser on 5174 (coupon Chrome 9334, user's console-service :5001 in watch mode, staging DB vendor 105): Coupon Code cells are `<a href=".../:id/summary">`; Ctrl+click opens the summary in a new tab, list tab stays; plain click and a Name cell click open the summary in the same tab without a reload; a Status cell click opens the confirm and does not navigate (Cancel: no API call, status unchanged); summary 10 shows Created At/By and Updated At/By with names ("Ram Admin Purple Admin", same as the list). No data changed.
+
+# Tests — run 2026-12-23
 
 ## 2026-12-23 — mappings kept when not sent (uncommitted)
 - services: `npx jest --config jest.unit.config.js apps/console-service/tests/coupon` — 47 passed (coupon-group 38: +3 update cases, +2 DTO cases); smoke `console-coupon-group-api` 11 passed (+1); `tsc` app + `test/tsconfig.json` clean; eslint/prettier clean.

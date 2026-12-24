@@ -89,3 +89,8 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - services `f4e4e6a0e` (#3018): the details API returns createdBy, updatedAt and updatedBy (names).
 - console-spa (#797): the summary page shows all four audit fields. Spec added in tests/components/ManualDiscount/.
 - Tested with a local console-service. The deploy run 51340644147 passed (image pr-3018-stage-7ccce0013), but the preview still answered with the old API 11 minutes later: check the console-service pod (`az login` needed for kubectl).
+
+## 2026-12-24 — shared list composable (#797)
+- `useRowConfirmActions` + `constants/rowActions.js`: from feature/coupon, extended with bulk actions; the Manual Discount list uses it. Pushed, reply posted on the ListView thread.
+- Browser-tested on 5173 with temporary discounts (ids 122, 123 and "ClaudeRowAct C"), all deleted again.
+- Next: the coupon session merges feature/manual-discount into feature/coupon and keeps #797's version of both files. Merge #797 with a merge commit (not squash), then point #806 at staging.

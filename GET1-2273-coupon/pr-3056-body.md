@@ -54,7 +54,7 @@ The behaviour matches the legacy flow, with these changes:
 - `services/coupon-assortment-products.ts` (`CouponAssortmentProductsService`): same product query as `/console/audit-plan/products`, behind the coupon permission, for coupon assortments of the vendor only.
 - Coupon code in the legacy format (`voucher_code_generate`): `C` + `7` + vendor code + base62 year/month/day + 5-digit daily counter, e.g. `C7961QCG00001`. The vendor row is locked (`FOR UPDATE`) while the next number is read, so two creates cannot get the same code.
 - `dtos/coupon-group.ts`: list, id (`@Min(1)`), create, update, status and assortment-products DTOs. Name and description (max 5000) are required. The category is either `categoryId` or a new `categoryName`. Mapping lists default to `[]` on create; on update a list left out stays unset (kept).
-- `transformers/coupon-group`: list, details and option responses.
+- `transformers/coupon-group`: list, details and option responses. The details carry `createdBy` / `updatedBy` with the users' full names (as in the list), read through `VendorAuthDbRepository.getUsersByIds` like Manual Discount's details.
 
 **Data layer** (`packages/data-schemas`, additive)
 - `CouponGroupConsoleRepository`: queries only. List (search, sort, pagination through `AgGridQueryBuilder`, with the discount assortment and cluster names; the name subqueries only read the vendor's live groups, and a `SET_VAR(group_concat_max_len)` hint keeps long name lists whole), details, mappings, reference-code check, typed group/coupon/category inserts, `updateLiveGroup` (vendor, not deleted), redemption check, vendor lock and last code/sequence lookups.
@@ -83,8 +83,8 @@ The behaviour matches the legacy flow, with these changes:
 - [ ] Verified on staging
 - [ ] Verified on UAT
 
-- Unit (`npx jest --config jest.unit.config.js apps/console-service/tests/coupon`): 47 tests.
-  - `coupon-group.spec.ts` (38): create (mappings and flags, vendor filter, duplicate reference code with rollback, new category inside the transaction, rollback on failure, wrong assortment type, unknown cluster), update (no reference code, saved-but-unavailable mappings kept, unavailable added assortment refused, deleted meanwhile → 404, inactive category, Partner only, 404, lists not sent keep their mappings and flags, only discount assortments sent keeps the saved purchase ones, empty cluster list clears only clusters), status, delete (`updated_by`, soft delete, blocked when redeemed), details, options, details `isAvailable`, DTO rules (update leaves a list not sent or `null` unset, and still checks a list that is sent).
+- Unit (`npx jest --config jest.unit.config.js apps/console-service/tests/coupon`): 49 tests (with manual-discount: 113, on `dfe7ed0b8`).
+  - `coupon-group.spec.ts` (40): create (mappings and flags, vendor filter, duplicate reference code with rollback, new category inside the transaction, rollback on failure, wrong assortment type, unknown cluster), update (no reference code, saved-but-unavailable mappings kept, unavailable added assortment refused, deleted meanwhile → 404, inactive category, Partner only, 404, lists not sent keep their mappings and flags, only discount assortments sent keeps the saved purchase ones, empty cluster list clears only clusters), status, delete (`updated_by`, soft delete, blocked when redeemed), details (with the creator and updater names; none when unset or the user is gone), options, details `isAvailable` and names, DTO rules (update leaves a list not sent or `null` unset, and still checks a list that is sent).
   - `coupon-code.spec.ts` (5), `coupon-assortment-products.spec.ts` (4).
 - Smoke: `test/smoke/console-coupon-group-api.smoke.spec.ts` (11): every route, status codes, DTO 422s, 404, 403 without the permission, update without id lists reaches the service with them unset. Run with stub services.
 - `tsc --noEmit` (console-service app and `test/tsconfig.json`): clean. eslint on the new files: clean.
@@ -92,6 +92,7 @@ The behaviour matches the legacy flow, with these changes:
 - After review round 2 (`ac4e37ffc`, merged with the latest `feature/manual-discount`), run locally against the staging DB, API and UI: list without `buyAssortments`, search and sort; create with codes `C7961QCN00001`-`00003` and coupons_sequence +1; a new category created once and then reused; duplicate reference code → 422; edit (reference code unchanged); status (group + coupon); delete; delete/status/update/details of a deleted group → 404; cluster stores sidebar from `/console/cluster/store-list/:id`. Unit 104/104 (coupon-group, coupon-code, coupon-assortment-products, manual-discount), smoke 10/10.
 - After the review fixes (`d61fe1a05`), run locally against the staging DB with the SPA: details `isAvailable`, assortment-products, reference code equal to another group's coupon code → 422, create, update, status, delete; delete/status/details of a deleted group → 404; adding an inactive cluster on update → 400.
 - After the mapping-lists change (`c3705549f`), locally against the staging DB with the SPA (#806 `b1b072edf`): update with no id lists keeps every mapping; only `clusterIds` sent keeps the assortments another save had changed; `clusterIds: []` clears the clusters only (list and summary show "All Stores"). Unit 47/47, smoke 11/11, `tsc` app + tests clean.
+- After the audit names (`dfe7ed0b8`), with the SPA (#806 `cd29985ed`): the summary shows Created By / Updated By with the same names as the list.
 - Not tested: a role without `coupon-group.*`; saved-but-unavailable mappings with real data and non-partner groups (none on the test vendor; covered by unit tests).
 
 ## Screenshots / Logs
@@ -112,7 +113,7 @@ Prerequisite: the tenant migration `20260428170109_assortment_migrations.sql` (a
 
 Run for every tenant (Butler runs both):
 
-1. **Migration** `database/schema/tenant/20261216120000_update_coupon_menu_url2.sql`: points the Coupons menu (`resource = 'coupons.groupList'`) to the SPA route `customer-benefits/coupon/list` and sets its route names. The legacy `url` is unchanged. The route names still list `customer-benefits-coupon-create/-details/-edit`, which the SPA no longer has (create/edit/details are sidebars now); this is harmless.
+1. **Migration** `database/schema/tenant/20261216120000_update_coupon_menu_url2.sql`: points the Coupons menu (`resource = 'coupons.groupList'`) to the SPA route `customer-benefits/coupon/list` and sets its route names. The legacy `url` is unchanged. The route names match the SPA's routes (list, create `/new`, edit `/:id/edit`, and details = the summary page `/:id/summary`).
 2. **Seeder** `database/seeders/tenant/20261216120000_coupon-group-permissions.js` (runs once): adds `coupon-group.manage` (module key) and `coupon-group.view` / `create` / `update` / `status` / `delete`. Roles keep the same access: every IAM template with a legacy permission also gets the new ones.
 
    | Legacy | New |
@@ -147,3 +148,5 @@ Without these, the menu stays hidden and the APIs return 403.
 [GET1-2679]: https://ginesysone.atlassian.net/browse/GET1-2679?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
 
 
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

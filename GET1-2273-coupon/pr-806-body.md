@@ -32,14 +32,14 @@ Edit and delete are new compared with legacy. The reference code is locked after
 ## Changes Made
 **Coupon Groups list** (`views/Coupon/ListView.vue`)
 - Server-side `AgGridWrapper` with search and sort.
-- Columns: Coupon Code (pinned left, the link to the summary), Name, Reference Coupon Code, Description, Category, Type, Assortment, Redemption Cluster(s), Created At, Created By, Updated At, Updated By, Status (pinned right), Actions (pinned right).
+- Columns: Coupon Code (pinned left; a `RenderRouterLink` to the summary, so Ctrl+click opens a new tab), Name, Reference Coupon Code, Description, Category, Type, Assortment, Redemption Cluster(s), Created At, Created By, Updated At, Updated By, Status (pinned right), Actions (pinned right).
 - Assortment and Redemption Cluster(s) use `NamesListCell`: the first name and "+N". A group with none shows "All Products" / "All Stores".
 - "New Coupon Group" opens the new page, and the row edit icon opens the edit page. Edit is Partner-only, with the tooltip "Only partner coupon groups can be edited." A row click opens the summary, except from the Status and Actions cells.
-- Status change and delete are confirmed first through `composables/useRowConfirmActions.js` (new). After a status change the list reloads in place, keeping the page and scroll position. A 404 (deleted by someone else) reloads the list.
+- Status change and delete are confirmed first through `composables/useRowConfirmActions.js`, shared with the Manual Discount list (#797 `0a5aac0f8` added bulk actions to it; merged here in `952626e35`, the coupon call is unchanged). After a status change the list reloads in place, keeping the page and scroll position. A 404 (deleted by someone else) reloads the list.
 - Empty state: "No coupon groups found / There are no coupon groups, or none match your search."
 
 **Summary page** (`views/Coupon/CouponGroupSummary.vue`)
-- Coupon Information and Applicability with `HeaderField`. "Assortment for Purchase" shows only when an old group has one.
+- One Coupon Information section with `HeaderField`: the group fields, Status, Created At, Created By, Updated At and Updated By (the names come from #3056's details), the description, then the assortments and clusters. "Assortment for Purchase" shows only when an old group has one.
 - Assortment chips open the products panel, and cluster chips the stores panel, over the page.
 - Edit is in `InventoryHeader`. It is enabled only for Partner groups and users with `coupon-group.update`.
 - A deleted group shows "Coupon group not found".
@@ -77,10 +77,10 @@ Edit and delete are new compared with legacy. The reference code is locked after
 - [x] Tested in development
 - [ ] Tested in staging (if applicable)
 
-Unit tests: full suite 188 files / 2174 passed. Coupon, Cluster, Manual Discount and Stock Audit specs: 27 files / 193 passed (rerun on the pushed head `0efe629c9`).
+Unit tests: full suite 188 files / 2174 passed (on `0efe629c9`). Coupon, Cluster, Manual Discount and composable specs after the #797 merge and the link / audit changes (`cd29985ed`): 12 files / 106 passed.
 - `views/Coupon/ManageCouponGroup.spec.js` (16): create without a question; field errors on leave; edit prefill with the locked code; update confirm and cancel; update sends no unchanged list, and only the changed cluster list (a reorder is no change); chips; category typing; long description; 404 and non-Partner redirects; double click; unsaved-changes guard.
-- `views/Coupon/CouponGroupSummary.spec.js` (7)
-- `views/Coupon/ListView.spec.js` (10)
+- `views/Coupon/CouponGroupSummary.spec.js` (9, incl. the audit fields and "Not specified")
+- `views/Coupon/ListView.spec.js` (10, incl. the code link and no row navigation from a link click)
 - `components/Cluster/ClusterStoresSidebar.spec.js` (3)
 - `components/Coupon/MappedRowChip.spec.js` (3)
 - `utility/couponUtils.spec.js` (18, incl. leaving out equal lists on update and sending all on create), `stores/modules/coupon.spec.js`
@@ -105,6 +105,8 @@ Mapping lists (`b1b072edf` with #3056 `c3705549f` run locally), 2026-12-23, test
 - Clusters cleared: `clusterIds: []` sent; list and summary show "All Stores".
 
 Group 19 was deleted after the run.
+
+Link and audit fields (`cd29985ed` with #3056 `dfe7ed0b8`), 2026-12-24: the codes are `<a href=".../:id/summary">`; Ctrl+click opens a new tab and the list stays; a plain click and a Name cell click open the summary in the same tab without a reload; a Status cell click opens the confirm only; the summary shows Created At/By and Updated At/By with the same names as the list. No data changed.
 
 ## Screenshots
 New screenshots (list, summary, new/edit pages, panels, dialogs) to be added.
@@ -134,3 +136,5 @@ Without these steps the menu stays hidden and users can't open the page. The clu
 - [ ] Preview `VITE_NODE_API_BASE_URL` in `stage-preview-deployment.yaml` reverted before merge (temp: pr-3056)
 
 [GET1-2273]: https://ginesysone.atlassian.net/browse/GET1-2273?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
