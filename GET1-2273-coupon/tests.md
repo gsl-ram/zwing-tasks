@@ -1,5 +1,10 @@
 # Tests — last run 2026-12-24
 
+## 2026-12-24 — form in one Coupon Information section (`318a57c55`, pushed)
+- SPA full suite on `318a57c55`: 190 files / 2190 passed, 3 skipped. Coupon views + couponUtils 53/53; eslint/prettier clean.
+- Browser on 5174 (coupon Chrome 9334): New, Edit (group 10) and Summary (group 10) each show only "Coupon Information"; assortment and cluster fields sit below the description. Nothing saved.
+- Checked the SPA (worktree + origin/staging): no other module has two accordion items on one form or summary page; SettlementReport has three separate one-item accordions.
+
 ## 2026-12-24 — merge of #797 composable, Coupon Code link, summary audit fields (uncommitted)
 - services: coupon unit 49/49 (+2: details user names, no names when unset/gone); smoke 11/11; tsc app + tests clean; eslint/prettier clean.
 - SPA: Coupon views/components, Cluster, couponUtils, coupon store, useRowConfirmActions, Manual Discount views, Cluster list — 12 files / 106 passed; eslint/prettier clean.

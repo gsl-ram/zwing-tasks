@@ -77,7 +77,7 @@ Edit and delete are new compared with legacy. The reference code is locked after
 - [x] Tested in development
 - [ ] Tested in staging (if applicable)
 
-Unit tests: full suite 188 files / 2174 passed (on `0efe629c9`). Coupon, Cluster, Manual Discount and composable specs after the #797 merge and the link / audit changes (`cd29985ed`): 12 files / 106 passed.
+Unit tests: full suite 190 files / 2190 passed, 3 skipped (on `318a57c55`). Coupon, Cluster, Manual Discount and composable specs after the #797 merge and the link / audit changes (`cd29985ed`): 12 files / 106 passed.
 - `views/Coupon/ManageCouponGroup.spec.js` (16): create without a question; field errors on leave; edit prefill with the locked code; update confirm and cancel; update sends no unchanged list, and only the changed cluster list (a reorder is no change); chips; category typing; long description; 404 and non-Partner redirects; double click; unsaved-changes guard.
 - `views/Coupon/CouponGroupSummary.spec.js` (9, incl. the audit fields and "Not specified")
 - `views/Coupon/ListView.spec.js` (10, incl. the code link and no row navigation from a link click)
@@ -85,7 +85,7 @@ Unit tests: full suite 188 files / 2174 passed (on `0efe629c9`). Coupon, Cluster
 - `components/Coupon/MappedRowChip.spec.js` (3)
 - `utility/couponUtils.spec.js` (18, incl. leaving out equal lists on update and sending all on create), `stores/modules/coupon.spec.js`
 
-After the mapping change (`b1b072edf`): Coupon views, `couponUtils` and store specs 23 files / 167 passed.
+After the mapping change (`b1b072edf`): Coupon views, `couponUtils` and all `tests/stores` specs, 23 files / 167 passed.
 
 eslint and prettier are clean on the changed files.
 
@@ -138,3 +138,4 @@ Without these steps the menu stays hidden and users can't open the page. The clu
 [GET1-2273]: https://ginesysone.atlassian.net/browse/GET1-2273?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
