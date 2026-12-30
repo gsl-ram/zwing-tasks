@@ -75,3 +75,14 @@ Result values: PASS, FAIL (with a note), SKIP (with the reason).
 | W-52 | Order | Order mode with Ram (both flags off), then Ayush | Ram: item field not-allowed, no sidebar; Bill Discount disabled with the group tooltip, ctrl+5 does nothing. Ayush: item and bill sidebars open with the list || PASS (note: order mode lists discounts from the legacy API `manual-discount-list`, which sends no type/value, so no "% OFF" badge in order mode; not a regression) |
 | W-53 | Adaptive | Adaptive POS mode | Same || SKIP (not tried) |
 | W-54 | Approval above limit | Custom value above the permissible limit | Approval request flow (remark, waiting, granted/denied) || SKIP (needs an approver) |
+
+## 2026-12-30 — walk-in item discount (local WebPOS 8081, stage API, tenant 105)
+| Case | Result |
+|---|---|
+| Nobody tagged, placeholder group off (flag changed in browser memory only): add an item discount from the list | PASS: applied (200 -> 190), still there after reload |
+| Tag Ram (group off) on a bill with a discount | PASS: "Remove Discount to Tag Customer" prompt |
+| Ram tagged | PASS: field greyed, tooltip, sidebar does not open |
+| Ayush tagged, discount applied, then Remove from Bill (placeholder group off in memory) | PASS: discount stays (200 -> 150), also after reload |
+| Bill discount | Not opened in the browser; getter unchanged, covered by the unit tests |
+
+Jest: 35 suites / 621 tests pass. Test discounts removed from the cart.
