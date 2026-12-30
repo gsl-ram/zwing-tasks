@@ -117,3 +117,4 @@ Why: user choice. List, create/edit and view are separate routes.
 - Decision: option A. The coupon cluster chip opens the stores panel only when the user has `cluster.view`; without it the chip shows the name, does not open, and the tooltip says "Additional permission required to view cluster stores".
 - Why: the stores come from `GET /console/cluster/store-list/:id` (`cluster.view`); the coupon seeder does not grant it. Legacy never showed a cluster's stores, so nothing is lost against legacy, and no backend change or codeowner sign-off is needed.
 - Rejected: (B) add `coupon-group.view` to `store-list` (existing controller, services PR + sign-off); (C) a coupon-scoped stores endpoint plus a loader prop on the panel (most work).
+- 2026-12-30: Coupon summary back to one open accordion (d70eef428). Why: reviewer corrected his card comment (MD + most summaries use an accordion); user chose B. Rejected: keep the card.

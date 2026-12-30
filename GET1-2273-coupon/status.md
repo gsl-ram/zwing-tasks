@@ -1,7 +1,7 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: SPA #806 in re-review (latest push c92904c6c, 2026-12-30); services #3056 merged into develop.
+Phase: SPA #806 in re-review (latest push d70eef428, 2026-12-30); services #3056 merged into develop.
 Last updated: 2026-12-30
 
 ## Branches
@@ -155,3 +155,4 @@ Open:
 - #806 description updated; replies posted on all 11 re-review threads.
 - Shared summary load: #797 added `composables/useRouteRecord.js` (401b583f8). Merged into feature/coupon (269f40bc3); Coupon SummaryView switched in c92904c6c (empty answer → NOT_FOUND, as MD). Suite 205 files / 2328 passed, build OK, browser-checked on stage. Pushed; #806 description + thread 5095139107 updated.
 - Next: Himanshu re-review; #797 merge; screenshots.
+- Missed review correction on thread 5095155735: Himanshu said the summary accordion can stay (MD and most summaries use one). User chose to revert: d70eef428 puts the summary back in one open accordion. Suite 205/2328 passed, build OK, browser-checked. Pushed; description fixed; follow-up reply posted.

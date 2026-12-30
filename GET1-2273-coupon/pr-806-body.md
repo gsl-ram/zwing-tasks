@@ -42,7 +42,7 @@ Edit and delete are new compared with legacy. The reference code is locked after
 - Empty state: "No coupon groups found / There are no coupon groups, or none match your search."
 
 **Summary page** (`views/Coupon/SummaryView.vue`)
-- One card ("Coupon Information" header, like the Cash Points and Manual Discount summaries) with `HeaderField`: the group fields, Status, Created At, Created By, Updated At and Updated By (the names come from #3056's details), the description, then the assortments and clusters. "Assortment for Purchase" shows only when an old group has one.
+- One open "Coupon Information" accordion, like the Manual Discount summary and the Coupon form, with `HeaderField`: the group fields, Status, Created At, Created By, Updated At and Updated By (the names come from #3056's details), the description, then the assortments and clusters. "Assortment for Purchase" shows only when an old group has one.
 - The group is loaded by `composables/useRouteRecord.js`, shared with the Manual Discount summary (#797): it reloads when Back/Forward moves to another group, ignores a late answer for the group shown before, and shows "Coupon group not found" for a 404 or an empty answer, "Unable to load coupon group" otherwise.
 - Assortment chips open the products panel, and cluster chips the stores panel, over the page.
 - Edit is in `InventoryHeader`. It is enabled only for Partner groups and users with `coupon-group.update`.
@@ -82,9 +82,9 @@ Edit and delete are new compared with legacy. The reference code is locked after
 - [x] Tested in development
 - [ ] Tested in staging (if applicable)
 
-Unit tests: full suite 205 files / 2328 passed, 3 skipped (on `c92904c6c`, after the `useRouteRecord` switch and the latest #797 merge); `vite build` OK. Coupon, Cluster, Manual Discount and composable specs after the #797 merge and the link / audit changes (`cd29985ed`): 12 files / 106 passed.
+Unit tests: full suite 205 files / 2328 passed, 3 skipped (on `d70eef428`, after the `useRouteRecord` switch, the latest #797 merge and the summary accordion); `vite build` OK. Coupon, Cluster, Manual Discount and composable specs after the #797 merge and the link / audit changes (`cd29985ed`): 12 files / 106 passed.
 - `views/Coupon/ManageCouponGroup.spec.js` (16): create without a question, then the new group's summary; field errors on leave; edit prefill with the locked code; update confirm and cancel; update sends no unchanged list, and only the changed cluster list (a reorder is no change); chips; category typing; long description; 404 and non-Partner redirects; double click; unsaved-changes guard.
-- `views/Coupon/SummaryView.spec.js` (9, incl. the card, the audit fields, "Not specified", and not found for an empty answer)
+- `views/Coupon/SummaryView.spec.js` (9, incl. the one accordion item, the audit fields, "Not specified", and not found for an empty answer)
 - `views/Coupon/ListView.spec.js` (11, incl. the code link, no row navigation from a link click, and no filter on Type and the names columns)
 - `components/Cluster/StoresSidebar.spec.js` (3)
 - `components/Coupon/MappedRowChip.spec.js` (6, incl. Enter/Space, and a cluster without Cluster view)
@@ -115,7 +115,7 @@ Link and audit fields (`cd29985ed` with #3056 `dfe7ed0b8`), 2026-12-24: the code
 
 Re-review fixes (local SPA against `stage-node-aks`), 2026-12-30:
 - List: Type, Assortment and Redemption Cluster(s) have `filter: false` in the grid; Name and Category keep their text filter; the code column's `maxWidth` is 260.
-- Summary: one card. Enter on a cluster chip opens its stores; Space on an assortment chip opens its products without scrolling the page.
+- Summary: one accordion (it was a card in this run; back to the accordion in `d70eef428`, checked again: it collapses and expands, and Enter/Space on a chip opens its panel without toggling it). Enter on a cluster chip opens its stores; Space on an assortment chip opens its products without scrolling the page.
 - Without `cluster.view` (simulated by a temporary local change, reverted): cluster chips have no button role or tab stop, show the permission tooltip, and a click opens nothing and sends no request. Assortment chips still open. Same on the edit form.
 - Edit: the locked reference code uses `.locked-input`. New: an empty multiselect is as tall as the other inputs.
 - A test group was created (summary opened at once), renamed to a name with HTML (the Update dialog showed it as text; no request before Yes; summary opened after), then deleted.
@@ -152,6 +152,7 @@ Without these steps the menu stays hidden and users can't open the page. A clust
 [GET1-2273]: https://ginesysone.atlassian.net/browse/GET1-2273?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
 
 
 
