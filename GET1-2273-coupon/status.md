@@ -123,3 +123,11 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
 ## 2026-12-24 — form in one section
 - SPA `feature/coupon` pushed `cd29985ed..318a57c55`: the New/Edit form's Applicability accordion was merged into Coupon Information (the summary already was, `e4adf4bd3`).
 - #806 description: only the full-suite count (190 / 2190 on `318a57c55`) and the `tests/stores` wording were fixed.
+
+## 2026-12-30 — staging merge + preview URL revert
+- zwing-services #3056 merged (user).
+- SPA `feature/coupon` pushed `318a57c55..4ffa9d7fc`:
+  - `32f1fc689` merge of origin/staging (`9db381de6`). Conflicts with #824 (Alteration) in `dateFormatters.js` / `taxRecalculationHelpers.js`: kept staging's `formatDateOnlyWithTimezone`, renamed MD and Tax Recalculation callers + spec, dropped `formatTaxRecalDateTime`. #797 will hit the same conflict.
+  - `4ffa9d7fc` preview workflow back to `https://stage-node-aks.api.gozwing.com`.
+- Checks: full vitest 203 files / 2309 passed (3 skipped); `vite build` OK; eslint/prettier clean on changed files.
+- Note: while #806 targets `feature/manual-discount`, its diff also shows staging changes.
