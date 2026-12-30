@@ -1,8 +1,8 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: round 1 pushed (SPA af42dad77 + bfe120b0b, services d61fe1a05). 2026-12-23: services round-2 review fixes (5) done in the worktree, NOT committed (user: don't commit yet); SPA getClusterStores TEMP URL reverted, NOT committed
-Last updated: 2026-12-22
+Phase: SPA #806 in re-review (latest push c92904c6c, 2026-12-30); services #3056 merged into develop.
+Last updated: 2026-12-30
 
 ## Branches
 | Repo | Branch |
@@ -12,11 +12,13 @@ Last updated: 2026-12-22
 
 From 2026-12-22 coupon work happens only in the worktrees above. The main checkouts (`zwing-console-spa`, `zwing-services`) are free for other modules.
 
-## Next step
-- Later: cluster chip → stores sidebar once the cluster module (PR #2913) is deployed.
-- Menu + permissions already present on the stag tenant (vendor 105). Pending: user OK to test writes (create, edit,
-  status, delete) on the shared staging DB; a no-permission user check.
-- Then commit (both repos, branch feature/coupon), Jira comments, tickets to READY FOR QA.
+## Next step (as of 2026-12-30)
+- Wait for Himanshu: 11 re-review threads on #806 are replied, he resolves them.
+- #797 merges first (base), then #806.
+- Screenshots in the #806 description (still "to be added").
+- Optional, not requested: Minor items in `code-review-findings.md` (S1–S4, C1–C4).
+- Jira comment on GET1-2273 + status change: ask the user first.
+- Parked by user: status/delete on the summary page.
 
 ## Blockers
 - None. Note: the inherited commit 6d303a29b ("Temp: ... Change node api url. Revert it before merging") is in the SPA
@@ -131,3 +133,25 @@ From 2026-12-22 coupon work happens only in the worktrees above. The main checko
   - `4ffa9d7fc` preview workflow back to `https://stage-node-aks.api.gozwing.com`.
 - Checks: full vitest 203 files / 2309 passed (3 skipped); `vite build` OK; eslint/prettier clean on changed files.
 - Note: while #806 targets `feature/manual-discount`, its diff also shows staging changes.
+
+## 2026-12-30 — Himanshu re-review of #806 (11 inline comments), committed in 70f65ecc1
+Done in zwing-console-coupon (not committed):
+- `suppressFilter: true` on Type / Assortment / Redemption Cluster(s); `maxWidth` on the Coupon Code link column (`COUPON_LIST_COLUMN_MAX_WIDTH`).
+- Constants: `COUPON_OPTION_FIELDS` (constants/coupon.js), `COUPON_FORM_ROUTE_NAMES` (router/customer-benefits.js).
+- Shared `.e-outline.locked-input` in styles.scss (Edit Batch `TrackingCodeFields.vue` + coupon); empty-chip padding moved to `.custom-dropdown-list.e-multiselect`; `src/sass/coupon.scss` removed.
+- Update confirm uses `DialogComponent` (name rendered by the template, no escapeHtml).
+- MappedRowChip: `TooltipWrapper`, `role=button`, `tabindex=0`, Enter/Space while available.
+- Save opens the group's summary (create: `response.data.id`; update: route id), as Cash Points.
+- Summary: card + header instead of the accordion.
+- Renames: `views/Coupon/SummaryView.vue`, `components/Cluster/StoresSidebar.vue`, `utility/coupon/helpers.js` (+ specs). Component names kept.
+- Checks: vitest 203 files / 2311 passed (3 skipped); eslint/prettier clean; vite build OK. Browser not run (5174 and 5001 down).
+Open:
+- Cluster stores permission: user chose option A (2026-12-30). Done: `MappedRowChip` opens a cluster only with `cluster.view` (CLUSTER_MODULE_KEY); otherwise the chip names the cluster, has no role/tabindex, and the tooltip says `getTooltipText('view', 'cluster stores')`. Assortments unaffected. vitest 203 / 2313 passed. PR #806 "Known limitations" text about the 403 must be updated when pushing.
+- Shared summary-load composable: follow-up with #797 (Himanshu agreed).
+
+## 2026-12-30 — #806 re-review pushed
+- Pushed to origin/feature/coupon: `70f65ecc1` (Himanshu re-review fixes, option A for the cluster permission) and `0571ff2ad` (merge of origin/feature/manual-discount `bc85023b0`; took MD's versions of the 2 conflicted MD files; Coupon ListView imports `ROW_ACTION` from `utility/constants`).
+- Tests on `0571ff2ad`: vitest 204 files / 2320 passed, 3 skipped; vite build OK.
+- #806 description updated; replies posted on all 11 re-review threads.
+- Shared summary load: #797 added `composables/useRouteRecord.js` (401b583f8). Merged into feature/coupon (269f40bc3); Coupon SummaryView switched in c92904c6c (empty answer → NOT_FOUND, as MD). Suite 205 files / 2328 passed, build OK, browser-checked on stage. Pushed; #806 description + thread 5095139107 updated.
+- Next: Himanshu re-review; #797 merge; screenshots.

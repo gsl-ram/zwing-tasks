@@ -99,7 +99,7 @@ Run: eslint ✅ · prettier ✅ · `tests/utility/manualDiscountUtils.spec.js` 3
 | Store grid order, filters, gap | Fixed |
 | Validation timing, shorter texts, "(optional)" once, same labels | Fixed |
 | Constants, `labelColumn`, `HeaderField`, `fetchNodeGridList`, breadcrumb, `filter-fetched-options` | Fixed |
-| Preview URL in the workflow | Open: before merge |
+| Preview URL in the workflow | Fixed in 2cfb4767a (staging API again) |
 
 ## Review of 2026-12-30 (head 2cfb4767a) — fixed in bc85023b0
 
@@ -110,7 +110,9 @@ Run: eslint ✅ · prettier ✅ · `tests/utility/manualDiscountUtils.spec.js` 3
 | Allocation helpers copied from Cash Points | Fixed: `utility/allocatedStores.js`, used by both forms |
 | File names, `rowActions.js`, extra spec, column builders, Expired badge class, "not found", page split, `todayDate`, link `maxWidth`, "Manual Discounts" title | Fixed |
 | After Save open the summary | Fixed for edit; a new discount goes to the list, the create API returns no id |
-| Gift Voucher breadcrumb; past Valid Upto on edit | Open: questions for the user |
-| One composable for the summary load (with Coupon); `useRowConfirmActions` vs `useStatusChangeConfirm` | Follow-up |
+| Gift Voucher breadcrumb | Fixed: file reverted to staging |
+| Past Valid Upto on edit | Not changed: same as legacy (picker minimum is the effective date, save has no check); replied |
+| One composable for the summary load (with Coupon) | Fixed here in 401b583f8 (`useRouteRecord`); Coupon switches in #806 |
+| `useRowConfirmActions` vs `useStatusChangeConfirm` | Follow-up |
 
 Checked in the browser on 5173 with mocked API answers (session expired): filter request, summary without allocations, 404, edit and save, Cashpoint edit with a locked store.

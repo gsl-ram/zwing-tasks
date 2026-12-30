@@ -6,7 +6,7 @@ Everything below comes from reading code and migrations. No database or running 
 
 ## Scope of the old feature
 Four endpoints in `zwing-api`, used by POS clients to manage the GSTINs saved on a customer.
-The legacy console has no route for them; it only holds the table migrations.
+The legacy console has its own GSTIN screens on the same table (`CustomerGstIn` model, `API/CustomerController.php`, routes `api.php:737-744`): list, add/edit, delete, default tax, customer import. Corrected 2026-12-30; an earlier version said it had only migrations.
 
 | Endpoint (POST) | Handler |
 |---|---|
@@ -115,6 +115,23 @@ The service still puts `vId: ctx.tenantId` in its queries, as `GstinService` and
 Client changes are out of scope; frontend developers will integrate later.
 
 **Gap:** no states endpoint was found in zwing-services. Clients still need PHP `location/get-state` for the state list. It is not in this ticket.
+
+## Who uses `deleted_at`
+Checked 2026-12-30 in zwing-api, legacy console, zwing-services, Web POS, Electron, console SPA and KMP. Reports or tools that query the DB directly are not visible from code.
+
+| Repo | Place | Use |
+|---|---|---|
+| zwing-api | `TaxController.php:31` create, `:60` list | reads `'0'` |
+| zwing-api | `TaxController.php:112` remove | writes `'1'` |
+| legacy console | `API/CustomerController.php` `getCustomerGstList`, `addGSt` (add and edit) | reads `'0'` |
+| legacy console | `API/CustomerController.php:881` `deleteGstCustomer` | writes `'1'` |
+| zwing-services | `service/customer-gstin.ts` (PR #3202) | reads `'0'`, writes `'1'` |
+
+Clients never see the column.
+
+**Renaming it (`is_deleted`) or making it a date breaks both PHP apps** at the places above, unless they change in the same release. Recommendation: leave it until the PHP code is retired. When and by whom a row was removed is already in `updated_at` and `updated_by` for removes made through the new API.
+
+**Existing bug, not from this work:** some legacy reads ignore the flag, so a removed GSTIN can still be used: `POS/CustomerController.php:214` (picks the customer's latest GSTIN when none is sent), `Erp/Ginesys/InvoiceController.php:1657`, and the legacy console customer list.
 
 ## Behaviours to test for parity
 - [ ] List returns only active rows of that tenant and customer, newest first, with state name

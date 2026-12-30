@@ -98,6 +98,7 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 ## 2026-12-30 — merged backend, second review of #797 and #931
 - #3018 and #3056 are merged to develop. The preview URL is back on staging in #797 (`2cfb4767a`) and #931 (`00c424660`). #931's description is updated.
 - #797, review of 2026-12-30: all fixes and nits are pushed in `bc85023b0`, replies posted on 8 threads. Details in code-review/zwing-console-spa.md.
-- Questions to answer on #797: is Gift Vouchers under Customer Benefits in the menu; may an edit set Valid Upto before today (left as is).
+- #797: `router/gift-voucher.js` is back to staging (GV Invoices is under Invoices & Customers), replied. Valid Upto before today on edit: kept allowed as in legacy, replied.
+- #797: `composables/useRouteRecord.js` (shared summary load) added in 401b583f8, Manual Discount summary uses it, replied. Next: Coupon session merges this branch and switches its summary (user decides when). Browser check on real staging data skipped, as the user asked; checked with a mocked API only.
 - #931: waiting for the product decision on the walk-in rule (the user sends the message).
 - Coupon session, after #797 is pushed: `constants/rowActions.js` moved to `utility/constants.js`, `manualDiscountUtils.js` to `manualDiscount/helpers.js`; use `labelColumn` from `gridCellRenderers.js`.

@@ -1,4 +1,16 @@
-# Tests — last run 2026-12-24
+# Tests — last run 2026-12-30
+
+## 2026-12-30 — Himanshu re-review fixes + option A (uncommitted)
+- vitest full: 203 files / 2313 passed (3 skipped); eslint/prettier clean; vite build OK.
+- Browser: local SPA 5174 (Claude's dev server, `.env` Node URL temporarily `https://stage-node-aks.api.gozwing.com`, restored to localhost:5001 after) + Claude's Chrome 9334, user logged in.
+  - List: grid colDefs show `filter=false` on type / getAssortments / clusters, text filter kept on name / category; couponCode `maxWidth=260`. PASS
+  - Summary 10: card with "Coupon Information" header, no accordion. PASS
+  - Keyboard: Enter on cluster chip opens Cluster Stores (68 stores); Space on assortment chip opens products, no page scroll. PASS (note: the chip tooltip stays visible over the open stores panel while focus is on the chip; gone after close)
+  - No cluster.view simulated by a temporary local edit of MappedRowChip (`false &&` on the check; reverted, file identical to backup): cluster chips have no role/tabindex, aria-disabled, no cursor; hover tooltip "Additional permission required to view cluster stores"; click opens nothing and sends no request; assortment chips still open. Same on the edit form chips. PASS
+  - Edit 10: reference code has `locked-input` (grey). New form: empty multiselects 40px, same as inputs. PASS
+  - Test group 20 (C7961QCU00001, ref CLT1230) created by Claude: Save sent only POST create, then opened /coupon/20/summary. Edit name to "CLAUDE-TEST 1230 <b>edited</b>" → Update opened DialogComponent (header "Update Coupon Group", Yes, Update / Cancel), name shown as text, no request before confirm; Yes → POST update → /coupon/20/summary. PASS
+  - Group 20 deleted by Claude from the list (POST delete, list reloaded).
+
 
 ## 2026-12-24 — form in one Coupon Information section (`318a57c55`, pushed)
 - SPA full suite on `318a57c55`: 190 files / 2190 passed, 3 skipped. Coupon views + couponUtils 53/53; eslint/prettier clean.

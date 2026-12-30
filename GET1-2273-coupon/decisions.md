@@ -112,3 +112,8 @@ Why: user choice. List, create/edit and view are separate routes.
 - Buy and get assortments share `cp_grp_assortment_mapping`; when only one list is sent the other is rebuilt from the saved rows (rows whose assortment no longer exists are dropped then, as before). Neither sent: the table is not touched.
 - SPA sends a list only when it differs from the loaded one (order ignored), like Manual Discount's `omitUnchangedAllocation`. The form never edits purchase assortments, so they are never sent on update now (before: sent back unchanged).
 - Rejected: diff-based add/remove per id (more repo code, same result for the console); always sending all lists (overwrites concurrent edits).
+
+## 2026-12-30 — cluster stores without Cluster access (Himanshu #806 re-review)
+- Decision: option A. The coupon cluster chip opens the stores panel only when the user has `cluster.view`; without it the chip shows the name, does not open, and the tooltip says "Additional permission required to view cluster stores".
+- Why: the stores come from `GET /console/cluster/store-list/:id` (`cluster.view`); the coupon seeder does not grant it. Legacy never showed a cluster's stores, so nothing is lost against legacy, and no backend change or codeowner sign-off is needed.
+- Rejected: (B) add `coupon-group.view` to `store-list` (existing controller, services PR + sign-off); (C) a coupon-scoped stores endpoint plus a loader prop on the panel (most work).

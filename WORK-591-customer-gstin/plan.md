@@ -1,4 +1,6 @@
-# WORK-591 Plan  (status: DRAFT v2, awaiting approval)
+# WORK-591 Plan  (status: implemented, PR #3202)
+
+**Final decisions (2026-12-30):** no unique index and no duplicate cleanup, so only the `updated_by` migration was written. Login only, no permission code. Where the text below says otherwise, this note wins.
 
 Scope: **APIs only**, in `zwing-services` / `pos-service`, plus two tenant migrations. No frontend work; frontend developers integrate later. No change to the legacy PHP code.
 
