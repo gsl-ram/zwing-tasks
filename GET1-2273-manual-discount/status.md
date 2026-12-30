@@ -94,3 +94,10 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - `useRowConfirmActions` + `constants/rowActions.js`: from feature/coupon, extended with bulk actions; the Manual Discount list uses it. Pushed, reply posted on the ListView thread.
 - Browser-tested on 5173 with temporary discounts (ids 122, 123 and "ClaudeRowAct C"), all deleted again.
 - Next: the coupon session merges feature/manual-discount into feature/coupon and keeps #797's version of both files. Merge #797 with a merge commit (not squash), then point #806 at staging.
+
+## 2026-12-30 — merged backend, second review of #797 and #931
+- #3018 and #3056 are merged to develop. The preview URL is back on staging in #797 (`2cfb4767a`) and #931 (`00c424660`). #931's description is updated.
+- #797, review of 2026-12-30: all fixes and nits are pushed in `bc85023b0`, replies posted on 8 threads. Details in code-review/zwing-console-spa.md.
+- Questions to answer on #797: is Gift Vouchers under Customer Benefits in the menu; may an edit set Valid Upto before today (left as is).
+- #931: waiting for the product decision on the walk-in rule (the user sends the message).
+- Coupon session, after #797 is pushed: `constants/rowActions.js` moved to `utility/constants.js`, `manualDiscountUtils.js` to `manualDiscount/helpers.js`; use `labelColumn` from `gridCellRenderers.js`.
