@@ -121,3 +121,8 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - Assortment field after Discount Value; the summary opens the list when the record is not found; Options menu (Edit, Delete, Activate/Deactivate) on the summary. Description updated.
 - Not checked in the browser by Claude (test login expired): the Options menu and the redirect.
 - Coupon (#806) took in `1e4aaa954` and got the same Options menu, redirect, list column and helpers changes (`350a68174`, reported by the Coupon session).
+
+## 2026-12-31: zwing-services follow-up (uncommitted)
+- Worktree `/var/www/zwing-services-manual-discount`, branch `feature/WORK-91-manual-discount-not-found` from develop `bc2b9a07d`.
+- 404 messages: "Manual discount not found", "Coupon group not found".
+- New migration `20261231120000_rename_coupons_menu.sql`: sidebar menu "Coupons" -> "Coupon Group". NOT run; Butler must run it.

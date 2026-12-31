@@ -1,8 +1,8 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: SPA #806 in re-review (latest push 350a68174, 2026-12-31); services #3056 merged into develop.
-Last updated: 2026-12-30
+Phase: SPA #806, fixes for Himanshu's 21 comments (2026-12-31) done locally, NOT committed; services #3056 merged into develop.
+Last updated: 2026-12-31
 
 ## Branches
 | Repo | Branch |
@@ -12,9 +12,12 @@ Last updated: 2026-12-30
 
 From 2026-12-22 coupon work happens only in the worktrees above. The main checkouts (`zwing-console-spa`, `zwing-services`) are free for other modules.
 
-## Next step (as of 2026-12-30)
-- Wait for Himanshu: 11 re-review threads on #806 are replied, he resolves them.
-- #797 merges first (base), then #806.
+## Next step (as of 2026-12-31)
+- Ask the user, then: commit the summary grids and the review fixes, push (with the local staging merge 6594e950b), change the #806 base to `staging`, reply on the 21 threads, update the description.
+- Local checks passed: vitest 215 files / 2489 tests, build, eslint, prettier; browser on stage (list, load error + retry, form, update dialog, save lock, chips, summary grids at default height without column filters, fewer permissions, 768 px, Stock Audit products panel).
+- Not tested: a non-partner group in the browser (none on stage; specs only).
+- Follow-ups: names with commas in the list (API must send a list); Manual Discount summary can also jump to its list when a delete answers late.
+- The worktree `.env` has no active `VITE_NODE_API_BASE_URL`: pass it in the command for dev server, vitest and build.
 - Screenshots in the #806 description (still "to be added").
 - Optional, not requested: Minor items in `code-review-findings.md` (S1–S4, C1–C4).
 - Jira comment on GET1-2273 + status change: ask the user first.
@@ -163,3 +166,4 @@ Open:
 - Merged #797 head 1e4aaa954 (e7db790e2). 823347d2c: summary Options menu (Edit partner-only, Delete, Activate/Deactivate; per-permission disable + tooltip; useRowConfirmActions without grid + DiscardDialog; delete → list; status stays + refreshes Updated At/By) and not found → list (useRouteRecord onNotFound). fc19b46e3: no row number column in the list. 350a68174: utility/coupon/helpers.js → utility/couponHelpers.js (spec too).
 - Suite 211 files / 2446 passed, build OK. Browser on stage: test group 21 (C7961QCV00001) created by me, deactivated/activated, deleted.
 - Pushed; #806 description updated. No review thread for these (asked via the MD session for the user).
+- 2026-12-31, NOT committed (user: don't commit): summary shows two grids side by side (about 60:40) instead of chips: assortments (ID, Name, Code) and clusters (ID, Name). A row click opens the same panels. New: `components/Coupon/MappedRowsCard.vue`, `MappedRowCell.vue`, `composables/useMappedRowAccess.js` (rules shared with MappedRowChip). Suite 212 files / 2452 passed, build OK, checked on stage with group 10. After commit: the #806 description still describes chips on the summary.
