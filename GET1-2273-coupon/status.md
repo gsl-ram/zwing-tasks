@@ -1,7 +1,7 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: SPA #806, fixes for Himanshu's 21 comments + summary grids pushed (28c12ab8e, 2026-12-31), base is now `staging`; services #3056 merged into develop.
+Phase: SPA #806, fixes for Himanshu's 21 comments + summary grids pushed (28c12ab8e, then 59b496101, 2026-12-31), base is now `staging`; services #3056 merged into develop.
 Last updated: 2026-12-31
 
 ## Branches
@@ -13,10 +13,10 @@ Last updated: 2026-12-31
 From 2026-12-22 coupon work happens only in the worktrees above. The main checkouts (`zwing-console-spa`, `zwing-services`) are free for other modules.
 
 ## Next step (as of 2026-12-31)
-- Wait for Himanshu: the 21 threads are replied, description updated, #797 is merged.
+- Himanshu's simplification pass (11 comments) pushed as 59b496101, all replied; `allKey` flags kept (dark "All Products" text). Wait for his re-review.
 - Local checks passed: vitest 215 files / 2489 tests, build, eslint, prettier; browser on stage (list, load error + retry, form, update dialog, save lock, chips, summary grids at default height without column filters, fewer permissions, 768 px, Stock Audit products panel).
 - Not tested: a non-partner group in the browser (none on stage; specs only).
-- Follow-ups: names with commas in the list (API must send a list); Manual Discount summary can also jump to its list when a delete answers late.
+- Follow-ups: products panel stays open when browser Back goes straight to another coupon; names with commas in the list (API must send a list); Manual Discount summary can also jump to its list when a delete answers late.
 - The worktree `.env` has no active `VITE_NODE_API_BASE_URL`: pass it in the command for dev server, vitest and build.
 - Screenshots in the #806 description (still "to be added").
 - Optional, not requested: Minor items in `code-review-findings.md` (S1–S4, C1–C4).

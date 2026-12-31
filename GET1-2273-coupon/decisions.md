@@ -123,3 +123,4 @@ Why: user choice. List, create/edit and view are separate routes.
 - 2026-12-31: A saved category that is inactive or deleted is marked "(no longer available)" and its error shows when Edit opens. Rejected: the API accepting an unchanged one (services change, not in this PR).
 - 2026-12-31: Route meta `requiredPermissionKeys` (all needed) next to `permissionKeys` (any one is enough), for coupon New/Edit = create/update + view. Rejected: adding view to `permissionKeys`, which would have opened the form to view-only users.
 - 2026-12-31: Summary grids use the Sessions & Settlement grid height (`adj-height` 250). Why: user asked for that reference.
+- 2026-12-31: List keeps the `allProducts` / `allStores` flags (dark text) instead of NamesListCell's grey `emptyText`. Why: the group applies to everything, the cell is not empty; the reviewer left the choice open.
