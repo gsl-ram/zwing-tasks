@@ -122,3 +122,4 @@ Why: user choice. List, create/edit and view are separate routes.
 - 2026-12-31: One name per field on list, form and summary (`COUPON_LABEL`): the form's names win, so the list's "Assortment" is now "Assortment for Coupon Discount" (replaces the 2026-12-22 list label). Why: review comment on #806. To be confirmed by the user.
 - 2026-12-31: A saved category that is inactive or deleted is marked "(no longer available)" and its error shows when Edit opens. Rejected: the API accepting an unchanged one (services change, not in this PR).
 - 2026-12-31: Route meta `requiredPermissionKeys` (all needed) next to `permissionKeys` (any one is enough), for coupon New/Edit = create/update + view. Rejected: adding view to `permissionKeys`, which would have opened the form to view-only users.
+- 2026-12-31: Summary grids use the Sessions & Settlement grid height (`adj-height` 250). Why: user asked for that reference.

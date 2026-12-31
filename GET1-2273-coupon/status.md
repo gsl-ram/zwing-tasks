@@ -1,7 +1,7 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: SPA #806, fixes for Himanshu's 21 comments (2026-12-31) done locally, NOT committed; services #3056 merged into develop.
+Phase: SPA #806, fixes for Himanshu's 21 comments + summary grids pushed (28c12ab8e, 2026-12-31), base is now `staging`; services #3056 merged into develop.
 Last updated: 2026-12-31
 
 ## Branches
@@ -13,7 +13,7 @@ Last updated: 2026-12-31
 From 2026-12-22 coupon work happens only in the worktrees above. The main checkouts (`zwing-console-spa`, `zwing-services`) are free for other modules.
 
 ## Next step (as of 2026-12-31)
-- Ask the user, then: commit the summary grids and the review fixes, push (with the local staging merge 6594e950b), change the #806 base to `staging`, reply on the 21 threads, update the description.
+- Wait for Himanshu: the 21 threads are replied, description updated, #797 is merged.
 - Local checks passed: vitest 215 files / 2489 tests, build, eslint, prettier; browser on stage (list, load error + retry, form, update dialog, save lock, chips, summary grids at default height without column filters, fewer permissions, 768 px, Stock Audit products panel).
 - Not tested: a non-partner group in the browser (none on stage; specs only).
 - Follow-ups: names with commas in the list (API must send a list); Manual Discount summary can also jump to its list when a delete answers late.
