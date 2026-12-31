@@ -126,3 +126,5 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - Worktree `/var/www/zwing-services-manual-discount`, branch `feature/WORK-91-manual-discount-not-found` from develop `bc2b9a07d`.
 - 404 messages: "Manual discount not found", "Coupon group not found".
 - New migration `20261231120000_rename_coupons_menu.sql`: sidebar menu "Coupons" -> "Coupon Group". NOT run; Butler must run it.
+- Committed (`bce10e2f2` messages, `b53d07765` migration), pushed, PR zwing-services #3216 -> develop opened. Needs codeowner approval.
+- #3216: develop merged in, pushed; replied to Gemini (name condition kept on purpose). Waiting for codeowner approval.
