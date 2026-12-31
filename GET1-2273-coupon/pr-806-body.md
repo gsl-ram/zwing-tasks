@@ -1,6 +1,6 @@
 ## Related PRs
 1. Zwing Services: https://github.com/Ginesys-One/zwing-services/pull/3056 (merged; deploy it first)
-2. Base: Manual Discount https://github.com/Ginesys-One/zwing-console-spa/pull/797. This PR targets `feature/manual-discount`, so merge that one first.
+2. Manual Discount https://github.com/Ginesys-One/zwing-console-spa/pull/797 (merged). This PR now targets `staging`.
 3. Cluster store list: `GET /console/cluster/store-list/:id` from zwing-services #2913, merged into `develop`. The cluster chips use it through `useClusterStore().getClusterStores`.
 
 ## Description
@@ -17,11 +17,13 @@ Edit and delete are new compared with legacy. The reference code is locked after
 ## Known limitations
 **Cluster store list is not paginated.** A cluster chip opens a read-only store list from `GET /console/cluster/store-list/:id` (#2913). That endpoint returns every active store of the cluster in one response, with no pagination and no limit; the grid pages them only on the client (20 per page). The endpoint is owned by #2913 and is not changed here.
 
-**Cluster stores need Cluster view.** That endpoint needs `cluster.view`, which the coupon seeder does not grant. So a cluster chip opens the stores panel only for a user with `cluster.view`; without it the chip still names the cluster, does not open, and its tooltip says "Additional permission required to view cluster stores". Legacy never showed a cluster's stores, so nothing is lost against legacy, and no API change is needed.
+**Cluster stores need Cluster view.** That endpoint needs `cluster.view`, which the coupon seeder does not grant. So a cluster (a chip on the form, a row on the summary) opens the stores panel only for a user with `cluster.view`; without it the cluster is still named, does not open, and its tooltip says "Additional permission required to view cluster stores". Legacy never showed a cluster's stores, so nothing is lost against legacy, and no API change is needed.
 
 **Assortment products** lists the assortment's include rules only (same query as Stock Audit), so a product excluded by the assortment can still be listed. See #3056.
 
 **Edit sends only the mapping lists that changed.** An update leaves out an assortment or cluster list that equals the loaded one (order ignored), and the API (#3056) keeps those mappings. So a save that only renames the group no longer puts back lists someone else changed meanwhile. Two people changing the **same** list still last-write-wins. Deploy #3056 before (or with) this page: an older API treats a missing list as empty and would clear it.
+
+**Names with a comma.** The list API joins assortment and cluster names with commas, so one named "Delhi, North" shows as "Delhi +1" in the list. This needs a list from the API (follow-up in zwing-services).
 
 ## Type of Change
 - [ ] Bug fix
@@ -34,24 +36,26 @@ Edit and delete are new compared with legacy. The reference code is locked after
 ## Changes Made
 **Coupon Groups list** (`views/Coupon/ListView.vue`)
 - Server-side `AgGridWrapper` with search and sort.
-- Columns: Coupon Code (pinned left, `maxWidth` 260; a `RenderRouterLink` to the summary, so Ctrl+click opens a new tab), Name, Reference Coupon Code, Description, Category, Type, Assortment, Redemption Cluster(s), Created At, Created By, Updated At, Updated By, Status (pinned right), Actions (pinned right). No row number column, as the Manual Discount list.
-- Assortment and Redemption Cluster(s) use `NamesListCell`: the first name and "+N". A group with none shows "All Products" / "All Stores".
-- Type, Assortment and Redemption Cluster(s) have no column filter (`suppressFilter: true`; `filter: false` is ignored once a column has a `cellDataType`).
-- "New Coupon Group" opens the new page, and the row edit icon opens the edit page. Edit is Partner-only, with the tooltip "Only partner coupon groups can be edited." A row click opens the summary, except from the Status and Actions cells.
+- Columns: Coupon Code (pinned left, `maxWidth` 260; a `RenderRouterLink` to the summary, so Ctrl+click opens a new tab), Coupon Name, Reference Coupon Code, Coupon Description, Coupon Category, Coupon Type, Assortment for Coupon Discount, Redemption Store Cluster(s), Created At, Created By, Updated At, Updated By, Status (pinned right), Actions (pinned right). No row number column, as the Manual Discount list.
+- Each field has one name on the list, the form and the summary (`COUPON_LABEL`).
+- The assortment and cluster columns use `NamesListCell`: the first name and "+N". A group with none shows "All Products" / "All Stores".
+- The type, assortment and cluster columns have no column filter (`suppressFilter: true`; `filter: false` is ignored once a column has a `cellDataType`).
+- "New Coupon Group" opens the new page, and the row edit icon opens the edit page. Edit is Partner-only, with the tooltip "Only partner coupon groups can be edited." A row click, or Enter on a cell, opens the summary, except from the Status and Actions cells.
 - Status change and delete are confirmed first through `composables/useRowConfirmActions.js`, shared with the Manual Discount list (#797). `ROW_ACTION` comes from `utility/constants.js`, where #797 moved it. After a status change the list reloads in place, keeping the page and scroll position. A 404 (deleted by someone else) reloads the list.
-- Empty state: "No coupon groups found / There are no coupon groups, or none match your search."
+- Empty state: "No coupon groups found / There are no coupon groups, or none match your search or filters." A failed load says "Unable to load coupon groups" with Try again.
 
 **Summary page** (`views/Coupon/SummaryView.vue`)
-- One open "Coupon Information" accordion, like the Manual Discount summary and the Coupon form, with `HeaderField`: the group fields, Status, Created At, Created By, Updated At and Updated By (the names come from #3056's details), the description, then the assortments and clusters. "Assortment for Purchase" shows only when an old group has one.
+- One open "Coupon Information" accordion, like the Manual Discount summary and the Coupon form, with `HeaderField`: the group fields, Status, Created At, Created By, Updated At and Updated By (the names come from #3056's details), and the description. "Assortment for Purchase" shows only when an old group has one.
 - The group is loaded by `composables/useRouteRecord.js`, shared with the Manual Discount summary (#797): it reloads when Back/Forward moves to another group, ignores a late answer for the group shown before, and opens the list when the group is not found (a 404 or an empty answer, through its `onNotFound`). Any other failed load shows "Unable to load coupon group" on the page.
-- Assortment chips open the products panel, and cluster chips the stores panel, over the page.
+- Below it, two grids side by side (`components/Coupon/MappedRowsCard.vue`): the assortments (ID, Name, Code) and the redemption clusters (ID, Name). They have the height of the Sessions & Settlement grids. A row click, or Enter, opens the products or the stores panel over the page. A group without rows says "All Products" / "All Stores".
 - An **Options** menu in `InventoryHeader`, as the Manual Discount summary: Edit, Delete, and Activate or Deactivate (by the group's status). Each option is disabled without its permission (`coupon-group.update` / `.delete` / `.status`), with the reason as its tooltip. Edit is also Partner-only ("Only partner coupon groups can be edited."); Delete and status work for any type, as on the list. The menu is disabled until the group has loaded.
-- Delete and status change ask first through `useRowConfirmActions` (no grid) and a `DiscardDialog`, with the list's messages. A delete opens the list; a status change stays on the page and refreshes Updated At / Updated By.
+- Delete and status change ask first through `useRowConfirmActions` (no grid) and a `DiscardDialog`, with the list's messages. A delete opens the list, unless the user has left the page by then; a status change stays on the page and refreshes Updated At / Updated By.
 
 **New / Edit page** (`views/Coupon/ManageCouponGroup.vue`)
-- Fields: Name, Reference Coupon Code, Category, Description (500 characters), "Assortment for Coupon Discount" and "Redemption Store Cluster(s)".
-- Reference Coupon Code is required on create. On edit it is locked and greyed out, with the same shared `.locked-input` style as Edit Batch.
+- Fields: Coupon Name, Reference Coupon Code, Coupon Category, Coupon Description (500 characters), "Assortment for Coupon Discount" and "Redemption Store Cluster(s)".
+- Reference Coupon Code is required on create. On edit it is locked and greyed out, with the same shared `.locked-input` style as Edit Batch. Edit also shows the group's own Coupon Code, locked.
 - Category: pick one or type a new name. A typed name that matches an existing category picks it; a typed number never picks a category by id. A typed name stops at 200 characters, the API limit (`maxlength` on the input), and a longer one gets an error under the field.
+- A saved category that is no longer active is marked "(no longer available)" with its error as soon as Edit opens: the API accepts only an active category.
 - A field shows its error once the user leaves it, and the error hides again while typing. Save checks every field, and a disabled Save shows the first problem as its tooltip.
 - Save and Discard are in `InventoryHeader`. `useUnsavedChangesGuard` asks before unsaved changes are lost (Discard, back arrow, breadcrumb, menu, browser Back).
 - **Update asks first** ("Update Coupon Group", a `DialogComponent`: the confirmation is not destructive): a change applies to a code customers may already hold. The group name is rendered by the template, not as HTML.
@@ -59,19 +63,27 @@ Edit and delete are new compared with legacy. The reference code is locked after
 - On edit, Update stays disabled until something changes. Create saves without a question.
 - **On edit, only the mapping lists that changed are sent** (`buildCouponPayload` compares with the loaded values, order ignored, like `omitUnchangedAllocation`); #3056 keeps a list that is not sent. Create sends every list.
 - Saved rows that can no longer be picked (a deleted assortment, an inactive or deleted cluster) stay selected and are labelled "(no longer available)" until the user removes them.
+- The fields are locked (`inert`) while a save runs.
 - A non-Partner group sent to the edit route goes to its summary instead.
 
 **Shared pieces**
 - `components/Cluster/StoresSidebar.vue` (new): `open(cluster)`, loads through `useClusterStore().getClusterStores`. It shows an error state in the panel after a 403 or a failed load, instead of "no stores". Used by Coupons and by the **Cluster list** (`views/Settings/Cluster/ListView.vue`, which had its own copy).
-- `components/Coupon/MappedRowChip.vue`: one chip for the form and the summary. Tooltip through `TooltipWrapper`; opens from the keyboard (`role=button`, `tabindex=0`, Enter/Space) while it can open; a cluster opens only with `cluster.view` (see Known limitations).
+- `components/Coupon/MappedRowChip.vue`: one chip for the form and the summary grids. Tooltip through `TooltipWrapper`, closed when the panel opens; it can be focused (`role=button`, `tabindex=0`) and opens with Enter/Space, also when it is disabled, to say why (then with `aria-disabled` and nothing opens); a cluster opens only with `cluster.view` (see Known limitations).
+- `composables/useMappedRowAccess.js`: whether an assortment or cluster can open, for the chip and the grids.
 - `components/Coupon/MappedRowPanels.vue`: owns the products and stores panels.
 - `components/StockAudit/AssortmentProductsSidebar.vue` (shared with Stock Audit v2):
   - new `storeName` / `action` props (the defaults keep Stock Audit on its own API)
   - the grid test id now comes from `sidebarDataTestId` (Stock Audit's id is unchanged)
   - layout like `SelectStoresSidebar`, a "1 Product" / "n Products" badge, and the header keeps the name while the panel closes
+  - Brand, Department and Category are escaped, and a failed load has its own text with Try again
+- `components/SelectStoresSidebar.vue`: the store columns are escaped.
+- `components/TooltipWrapper.vue`: exposes `close`.
+- `components/Inventory/InventoryDescriptionField.vue`: a multiline field is named by its label, and a label click focuses it.
+- `utility/auditFields.js`: `getAuditFields(record)`, used by the Coupon and Manual Discount summaries.
+- `router/index.js`: the guard also reads an optional `requiredPermissionKeys` (all are needed; `permissionKeys` needs any one).
 - `constants/rowActions.js`, `constants/coupon.js`, `constants/cluster.js`: list actions, empty and error texts.
 - `stores/modules/coupon.js`: list through `fetchNodeGridList`; other calls through `runNodeV2Request`.
-- `router/customer-benefits.js`: the four routes, each with its permission and a breadcrumb ending in List / New / Edit / Summary. The summary route is named `customer-benefits-coupon-details`, the name the menu migration lists.
+- `router/customer-benefits.js`: the four routes, each with its permission (New and Edit also need `coupon-group.view`) and a breadcrumb ending in List / New / Edit / Summary. The summary route is named `customer-benefits-coupon-details`, the name the menu migration lists.
 - `src/sass/styles.scss`: one `.e-outline.locked-input` style, used by Edit Batch (`TrackingCodeFields.vue`, was `.tracking-code-locked-input`) and coupons. Empty Box multiselects (`.custom-dropdown-list`) are now the same height as other inputs. This is shared: it applies to every Box-mode multiselect with that class (every `SearchableMultiselect` by default, Stock Audit's Manage Plan, report sharing, the variant generator), not only coupons. Checked with nothing picked: Stock Audit New Plan and the Coupon form are 40px, the same as their inputs; CheckBox-mode ones (Policies, Carry Bags) are not affected. No coupon-only stylesheet.
 - `utility/couponHelpers.js`: payload, snapshot and mapping helpers (one file, so no folder, as `utility/manualDiscountHelpers.js`). `constants/coupon.js` also holds `COUPON_OPTION_FIELDS`; `COUPON_FORM_ROUTE_NAMES` sits next to `COUPON_ROUTE`.
 - `AgGridWrapper.vue`: registers the coupon store.
@@ -82,7 +94,7 @@ Edit and delete are new compared with legacy. The reference code is locked after
 - [x] Tested in development
 - [ ] Tested in staging (if applicable)
 
-Unit tests: full suite 211 files / 2446 passed, 3 skipped (on `350a68174`, after the summary Options menu, the list and helpers changes, and the latest #797 merge `1e4aaa954`); `vite build` OK. Coupon, Cluster, Manual Discount and composable specs after the #797 merge and the link / audit changes (`cd29985ed`): 12 files / 106 passed.
+Unit tests: full suite 215 files / 2489 passed, 3 skipped (on `28c12ab8e`, with `staging` merged); `vite build` OK. The per-spec counts below are from earlier runs. Coupon, Cluster, Manual Discount and composable specs after the #797 merge and the link / audit changes (`cd29985ed`): 12 files / 106 passed.
 - `views/Coupon/ManageCouponGroup.spec.js` (17): create without a question, then the new group's summary; field errors on leave; edit prefill with the locked code; update confirm and cancel; update sends no unchanged list, and only the changed cluster list (a reorder is no change); chips; category typing; the category length cap; long description; 404 and non-Partner redirects; double click; unsaved-changes guard.
 - `views/Coupon/SummaryView.spec.js` (17, incl. the one accordion item, the audit fields, "Not specified", the Options menu and its permissions and Partner-only Edit, status change and delete after asking, and the list on a 404 or no data)
 - `views/Coupon/ListView.spec.js` (11, incl. the code link, no row navigation from a link click, and no filter on Type and the names columns)
@@ -126,6 +138,14 @@ Category limit and shared multiselect height (same setup), 2026-12-30: 210 chara
 
 Summary Options menu (same setup), 2026-12-31, on a test group I created and then deleted: the menu shows Edit, Delete, Deactivate; Deactivate asks, then the status is Inactive, Updated By refreshes, the page stays and the menu shows Activate; Activate refreshes Updated At; Edit opens the edit page; Delete with Cancel stays, with Yes says "Coupon group deleted successfully" and opens the list; the deleted group's summary opens the list. The list has no row number column, and the list, summary and edit pages load after the helpers move.
 
+Second re-review and the summary grids (local SPA against `stage-node-aks`), 2026-12-31; no stage data was changed:
+- List: a failing request shows the load error, and Try again loads the rows. Enter on a cell opens the summary; Enter on the status cell does not.
+- Summary: a row click and Enter open the products and the stores; no tooltip stays next to the panel. Both grids are as high as the Sessions & Settlement ones.
+- Form: the coupon code is shown and locked, each label names and focuses its field, a 200-character name wraps in the Update dialog. While an update was held back nothing could be typed; after it failed the form was free again. A category taken out of the active list (in memory) shows as no longer available.
+- Fewer permissions (removed in memory): without view, New, Edit and the list open Access Denied; with view only, New, Edit, Delete and status are disabled. Without `cluster.view` the cluster name can be focused and its tooltip says why it does not open.
+- List, summary and edit at 768 px wide. Stock Audit's products panel still loads its products.
+- Not tested in the browser: a non-Partner group (specs only).
+
 ## Screenshots
 New screenshots (list, summary, new/edit pages, panels, dialogs) to be added.
 
@@ -156,10 +176,3 @@ Without these steps the menu stays hidden and users can't open the page. A clust
 [GET1-2273]: https://ginesysone.atlassian.net/browse/GET1-2273?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-
-
-
-
-
-
