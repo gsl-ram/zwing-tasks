@@ -103,3 +103,21 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - #931: product decision (via the user, 2026-12-30): a walk-in bill (nobody tagged) may get an item manual discount; the server already allows it. Changed only the item getter in `src/store/modules/customer.js` + spec, pushed in daa53a757, description updated, replied. Bill discount unchanged (POS and server follow the placeholder's group): left as is unless product asks for it (user, 2026-12-30). Results in tests-webpos.md.
 - Found while testing (older than this change): after a new login POS shows no customer, but the server cart keeps the old one, so an item discount can be refused with "Customer is not eligible for item level discount".
 - Coupon session, after #797 is pushed: `constants/rowActions.js` moved to `utility/constants.js`, `manualDiscountUtils.js` to `manualDiscount/helpers.js`; use `labelColumn` from `gridCellRenderers.js`.
+
+## 2026-12-30: #797, Himanshu's re-review nit (comment 5098506165)
+- `DiscountFields.vue` no longer uses v-model on the `form` prop: it emits, and `ManageManualDiscount.vue` updates the form. New spec `tests/components/ManualDiscount/DiscountFields.spec.js`.
+- Tested on stage data (C-125..C-130). Pushed as `ceec0d972`; replied on the comment.
+- #823 (Stockpoints) uses the same prop names now, but conflicts with #797 in 4 files; merge #797 first.
+- Coupon session told after the push (#806 is stacked on this branch).
+
+## 2026-12-31: WebPOS loader in the Manual Discount sidebar (`054ee912e`, pushed)
+- `src/components/ManualDiscount.vue` shows `Loading` in the central section while the discount list loads (item and bill). New spec `tests/unit/manualDiscountListLoader.spec.js`; 623 tests pass. Checked in the browser with a delayed mock list, not with stage data (login had expired).
+
+## 2026-12-31: #797 pushed at `eecb23a26`
+- Helpers moved to `src/utility/manualDiscountHelpers.js` (spec moved too); row number column removed from the list; `AGENTS.md` lists the shared code (needs Himanshu's approval as code owner). Description updated. 2362 tests pass.
+- Coupon (#806) must take this in: its branch still has the old helpers path.
+
+## 2026-12-31 (later): #797 pushed at `1e4aaa954`
+- Assortment field after Discount Value; the summary opens the list when the record is not found; Options menu (Edit, Delete, Activate/Deactivate) on the summary. Description updated.
+- Not checked in the browser by Claude (test login expired): the Options menu and the redirect.
+- Coupon (#806) took in `1e4aaa954` and got the same Options menu, redirect, list column and helpers changes (`350a68174`, reported by the Coupon session).

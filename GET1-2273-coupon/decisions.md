@@ -118,3 +118,4 @@ Why: user choice. List, create/edit and view are separate routes.
 - Why: the stores come from `GET /console/cluster/store-list/:id` (`cluster.view`); the coupon seeder does not grant it. Legacy never showed a cluster's stores, so nothing is lost against legacy, and no backend change or codeowner sign-off is needed.
 - Rejected: (B) add `coupon-group.view` to `store-list` (existing controller, services PR + sign-off); (C) a coupon-scoped stores endpoint plus a loader prop on the panel (most work).
 - 2026-12-30: Coupon summary back to one open accordion (d70eef428). Why: reviewer corrected his card comment (MD + most summaries use an accordion); user chose B. Rejected: keep the card.
+- 2026-12-31: Coupon helpers moved to utility/couponHelpers.js and the list's row number column removed, as #797 did. Why: user asked for both ("dono kar do"). Note: utility/coupon/helpers.js had been Himanshu's suggested name; changed to match the MD move.

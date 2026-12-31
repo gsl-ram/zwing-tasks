@@ -1,7 +1,7 @@
 # GET1-2273 — Coupon module (console-spa + zwing-services)
 
 Jira: https://ginesysone.atlassian.net/browse/GET1-2273 (epic, shared with manual discount)
-Phase: SPA #806 in re-review (latest push d70eef428, 2026-12-30); services #3056 merged into develop.
+Phase: SPA #806 in re-review (latest push 350a68174, 2026-12-31); services #3056 merged into develop.
 Last updated: 2026-12-30
 
 ## Branches
@@ -156,3 +156,10 @@ Open:
 - Shared summary load: #797 added `composables/useRouteRecord.js` (401b583f8). Merged into feature/coupon (269f40bc3); Coupon SummaryView switched in c92904c6c (empty answer → NOT_FOUND, as MD). Suite 205 files / 2328 passed, build OK, browser-checked on stage. Pushed; #806 description + thread 5095139107 updated.
 - Next: Himanshu re-review; #797 merge; screenshots.
 - Missed review correction on thread 5095155735: Himanshu said the summary accordion can stay (MD and most summaries use one). User chose to revert: d70eef428 puts the summary back in one open accordion. Suite 205/2328 passed, build OK, browser-checked. Pushed; description fixed; follow-up reply posted.
+- Himanshu re-review on d70eef428 (review 6560806224): all 11 threads resolved; 2 new points. 72f300c2f caps a typed category at 200 (input maxlength + CATEGORY_TOO_LONG); shared empty-multiselect height checked (Stock Audit New Plan, Coupon form 40px; CheckBox ones unaffected). Merged #797 head ceec0d972 (200c2d0bb). Suite 206 / 2335 passed, build OK. Pushed; description + 2 replies posted.
+- Follow-up (not this PR): Cash Points `.cash-point-inbound-locked-input` could use `.locked-input`.
+
+## 2026-12-31 — same summary changes as #797
+- Merged #797 head 1e4aaa954 (e7db790e2). 823347d2c: summary Options menu (Edit partner-only, Delete, Activate/Deactivate; per-permission disable + tooltip; useRowConfirmActions without grid + DiscardDialog; delete → list; status stays + refreshes Updated At/By) and not found → list (useRouteRecord onNotFound). fc19b46e3: no row number column in the list. 350a68174: utility/coupon/helpers.js → utility/couponHelpers.js (spec too).
+- Suite 211 files / 2446 passed, build OK. Browser on stage: test group 21 (C7961QCV00001) created by me, deactivated/activated, deleted.
+- Pushed; #806 description updated. No review thread for these (asked via the MD session for the user).

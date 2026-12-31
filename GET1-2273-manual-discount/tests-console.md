@@ -169,3 +169,16 @@ Not testable in the browser: the #19 warn log (needs CRM down; unit test covers 
 | C-124 | Audit fields on the summary | Open 82, 83, 84, 85, 111, 114; compare with the list | Created At/By and Updated At/By match the list | PASS on 5173 with a local console-service (5011) for the details call; the pr-3018 preview still served the old API |
 
 Not tested in the browser: roles (permissions are bypassed locally), the 200-row bulk limit and a store the user cannot see (specs cover the last two). Cashpoint and Cluster summaries opened fine; their edit forms were not checked.
+
+### 2026-12-30: DiscountFields without v-model on a prop (#797, `ceec0d972`), Console :5173 → stage, tenant 105
+
+| # | Case | Steps | Expected | Result |
+|---|---|---|---|---|
+| C-125 | Discount Type filter | List; Percent, then Fixed | Only P rows (27), only A rows (61) | PASS |
+| C-126 | Typing in the form | "abc"; 12.55 + backspace; 150%; switch type | Value errors shown; 12.5; switching the type clears the value | PASS |
+| C-127 | Create | Item level, assortment 45_disc_lak, 10.5%, 31 Dec, store samuu | 200; id 125; back to the list | PASS |
+| C-128 | Edit | Deactivate 125, open Edit, 25.75% and a new name, Update | Saved values load; Update disabled until a change; summary shows the new values | PASS |
+| C-129 | Delete (cleanup) | Delete 125 | 200; list 89 → 88 | PASS |
+| C-130 | Cashpoint forms (shared store grid) | Open New; open Edit of "New One" without saving | 82 stores; Edit has 9 ticked | PASS |
+
+Specs: 199 files / 2268 tests pass (3 skipped); ESLint, Prettier and the build pass.
