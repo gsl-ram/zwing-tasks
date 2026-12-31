@@ -29,3 +29,15 @@ Passed:
 Not run: desktop app (online, adaptive, offline), return / exchange / order modes in the browser, GSTIN on a printed invoice, the GSTIN refresh after saving in the Edit Customer form.
 Customer profile page: add, edit, remove, state codes 38 and 00: pass.
 Test rows left as removed: ids 69, 70, 71, 73, 74.
+
+## 2026-12-31: Web POS after merging `staging` (4393bb94a) and the format fix
+Local commits 725c4eb9b (merge) and f42435372 (format), not pushed.
+- Jest: 687 of 687 pass.
+- Browser, tenant 105, save calls stubbed: the two numbers from Himanshu's review are refused without a request; a 409 shows next to the field; a saved wrong-format GSTIN opens as GSTIN and can be edited; UIN edit works.
+- The real list API answers 500 on tenant 105: `Unknown column 'is_deleted'` (the rename has not run there). This is point 1 of Himanshu's review.
+- Still to do before the push: list, create, edit and remove against the real API on tenant 153, and the customer profile page.
+
+### Playwright run on the pushed code (f42435372), tenant 105, GSTIN API replaced by an in-memory one
+Customer profile page, 10 of 10 steps pass: refuse the two wrong formats, create in lower case, duplicate, create and edit a UIN, edit a wrong-format GSTIN, form resets to GSTIN, remove.
+Not run on the merged code: the real API (last run 2026-12-30 on tenant 153; request code and backend unchanged since) and tagging a GSTIN on a bill.
+Seen, also in staging: after an edit for a customer without name or address the save works, but the panel stays open and the list is not refreshed (early return on `validateTaxInvoice`).

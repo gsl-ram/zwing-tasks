@@ -128,3 +128,8 @@ Manual Discount legacy → console-spa + zwing-services migration is complete. O
 - New migration `20261231120000_rename_coupons_menu.sql`: sidebar menu "Coupons" -> "Coupon Group". NOT run; Butler must run it.
 - Committed (`bce10e2f2` messages, `b53d07765` migration), pushed, PR zwing-services #3216 -> develop opened. Needs codeowner approval.
 - #3216: develop merged in, pushed; replied to Gemini (name condition kept on purpose). Waiting for codeowner approval.
+
+## 2026-12-31: sanity test on staging (stage-v2, tenant 105)
+- #797 and #806 merged to staging and deployed. Services #3216 not merged yet.
+- Manual Discount and Coupon: list, search, sort, create, edit, status change, delete, Options menu, redirect for a missing record all pass. Test records (discounts 132, 133 and one with a customer group; coupon 25) deleted.
+- Noted: a new coupon group has no Updated By until its first edit; Manual Discount fills it on create.

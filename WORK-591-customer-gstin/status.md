@@ -31,3 +31,7 @@ Chrome profile for tenant 153: `~/.cache/claude-webpos-chrome-153`.
 
 ## Blockers
 None. PHP code will not be changed (deprecated, see decisions.md). Clients still on PHP for GSTINs (the KMP app) break on a tenant once the rename runs there.
+
+## 2026-12-31
+- PR #955 conflict with staging (#948) resolved in 725c4eb9b; format fix from the review in f42435372. Both pushed after the Playwright run (see tests.md).
+- Open: Himanshu asks to drop the `is_deleted` rename from #3202 (Ramdayal to decide).
